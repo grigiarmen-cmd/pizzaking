@@ -1,4 +1,12 @@
-export const API_URL = import.meta.env.VITE_API_URL || '/api';
+const getApiUrl = () => {
+  if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
+  if (typeof window !== 'undefined' && window.location.hostname === 'kingsshisha-schleswig.de') {
+    return 'https://www.kingsshisha-schleswig.de/api';
+  }
+  return '/api';
+};
+
+export const API_URL = getApiUrl();
 
 export const api = {
   login: async (email, password) => {
