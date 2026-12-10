@@ -144,15 +144,14 @@ export function AdminProvider({ children }) {
           const localList = JSON.parse(saved);
           if (Array.isArray(localList) && localList.length > 0) {
             const serverIds = new Set((serverOrders || []).map(o => String(o.id)));
-            localList.forEach(localOrder => {
-              if (localOrder.id && !serverIds.has(String(localOrder.id))) {
-                fetch(`${API_URL}/orders`, {
-                  method: 'POST',
-                  headers: { 'Content-Type': 'application/json' },
-                  body: JSON.stringify(localOrder)
-                }).catch(err => console.warn('Alte Bestellung Sync fehlgeschlagen:', err));
-              }
-            });
+            const missingOrders = localList.filter(o => o.id && !serverIds.has(String(o.id)));
+            if (missingOrders.length > 0) {
+              fetch(`${API_URL}/orders/sync`, {
+                method: 'POST',
+                headers: tokenHeader,
+                body: JSON.stringify({ orders: missingOrders })
+              }).catch(err => console.warn('Alte Bestellungen Sync fehlgeschlagen:', err));
+            }
           }
         }
       } catch (e) {}

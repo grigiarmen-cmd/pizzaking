@@ -913,6 +913,46 @@ app.put('/api/orders/:id/status', authenticateAdmin, async (req, res) => {
   }
 });
 
+app.post('/api/orders/sync', authenticateAdmin, async (req, res) => {
+  try {
+    const { orders } = req.body;
+    if (!Array.isArray(orders) || orders.length === 0) {
+      return res.json({ success: true, synced: 0 });
+    }
+
+    let synced = 0;
+    for (const orderData of orders) {
+      if (!orderData.id) continue;
+      const itemsStr = typeof orderData.items === 'object' ? JSON.stringify(orderData.items) : (orderData.items || '[]');
+      const totalVal = Number(orderData.total || orderData.totalPrice) || 0;
+      await prisma.order.upsert({
+        where: { id: String(orderData.id) },
+        update: {},
+        create: {
+          id: String(orderData.id),
+          userId: orderData.userId || null,
+          customer: orderData.customer || 'Gast',
+          customerEmail: orderData.customerEmail || null,
+          phone: orderData.phone || null,
+          address: orderData.address || null,
+          deliveryTime: orderData.deliveryTime || 'Schnellstmöglich',
+          items: itemsStr,
+          totalPrice: totalVal,
+          status: orderData.status || 'eingegangen',
+          orderType: orderData.address?.includes('Abholung') ? 'pickup' : (orderData.orderType || 'delivery'),
+          payment: orderData.payment || 'Barzahlung',
+          discount: orderData.discount || null
+        }
+      });
+      synced++;
+    }
+    res.json({ success: true, synced });
+  } catch (error) {
+    console.error('Error syncing orders:', error);
+    res.status(500).json({ error: 'Failed to sync orders' });
+  }
+});
+
 app.delete('/api/orders/bulk-cash', authenticateAdmin, async (req, res) => {
   try {
     const deleted = await prisma.order.deleteMany({
