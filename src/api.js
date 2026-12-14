@@ -1,7 +1,13 @@
 const getApiUrl = () => {
   if (import.meta.env.VITE_API_URL) return import.meta.env.VITE_API_URL;
-  if (typeof window !== 'undefined' && window.location.hostname === 'kingsshisha-schleswig.de') {
-    return 'https://www.kingsshisha-schleswig.de/api';
+  if (typeof window !== 'undefined') {
+    const host = window.location.hostname;
+    if (host === 'pizzaking-schleswig.com') {
+      return 'https://www.pizzaking-schleswig.com/api';
+    }
+    if (host === 'kingsshisha-schleswig.de') {
+      return 'https://www.kingsshisha-schleswig.de/api';
+    }
   }
   return '/api';
 };
