@@ -50,7 +50,7 @@ const buildWinOrderXml = (order) => {
     const sizeMatch = (item.name || '').match(/\(([^)]+)\)/);
     const articleSize = sizeMatch ? escapeXml(sizeMatch[1]) : '';
     const numMatch = (item.name || '').match(/^0*(\d+)\./);
-    const idMatch = item.id ? String(item.id).match(/^0*(\d+)$/) : null;
+    const idMatch = item.id ? String(item.id).match(/^0*(\d+)/) : null;
     const articleNo = item.articleNo || (numMatch ? numMatch[1] : (idMatch ? idMatch[1] : ''));
     return `
         <Article>
