@@ -374,6 +374,7 @@ const buildWinOrderXml = (order) => {
           ${articleSize ? `<ArticleSize>${articleSize}</ArticleSize>` : ''}
           <Count>${count}</Count>
           <Price>${price}</Price>
+          <Comment>${name}</Comment>
         </Article>`;
   }).join('');
 
