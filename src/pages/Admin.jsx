@@ -116,9 +116,27 @@ export default function Admin() {
   const [editIsTopSeller, setEditIsTopSeller] = useState(false);
   const [editStock, setEditStock] = useState('');
 
-  // Store Controls
-  const [isOpenStore, setIsOpenStore] = useState(true);
+  // Store Controls (persisted & auto-closes at 21:45)
+  const isWithinOpeningHours = () => {
+    const now = new Date();
+    const mins = now.getHours() * 60 + now.getMinutes();
+    return mins >= 11 * 60 && mins < 21 * 60 + 45;
+  };
+
+  const [isOpenStore, setIsOpenStore] = useState(() => {
+    const saved = localStorage.getItem('pk_store_manual_open');
+    if (saved !== null) return saved === 'true';
+    return isWithinOpeningHours();
+  });
   const [estimatedTime, setEstimatedTime] = useState('25-35 min');
+
+  const toggleStoreOpen = () => {
+    setIsOpenStore(prev => {
+      const next = !prev;
+      localStorage.setItem('pk_store_manual_open', String(next));
+      return next;
+    });
+  };
 
   // Live Order Notification Toast
   const [newOrderToast, setNewOrderToast] = useState(null);
@@ -375,7 +393,7 @@ export default function Admin() {
 
           <button 
             className={`admin-pill ${isOpenStore ? 'open' : 'closed'}`}
-            onClick={() => setIsOpenStore(!isOpenStore)}
+            onClick={toggleStoreOpen}
           >
             <Power size={16} />
             {isOpenStore ? 'RESTAURANT GEÖFFNET' : 'GESCHLOSSEN'}
