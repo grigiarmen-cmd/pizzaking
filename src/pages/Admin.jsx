@@ -265,6 +265,25 @@ export default function Admin() {
   // IF AUTHENTICATED: RENDER FULL ADMIN DASHBOARD
   return (
     <div className="admin-container">
+      <style>{`
+        @media print {
+          @page { margin: 4mm; }
+          body * { visibility: hidden !important; }
+          #printable-receipt, #printable-receipt * { visibility: visible !important; }
+          #printable-receipt {
+            display: block !important;
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            background: #ffffff !important;
+            color: #000000 !important;
+            font-family: Arial, Helvetica, sans-serif !important;
+            padding: 4px !important;
+          }
+          .no-print { display: none !important; }
+        }
+      `}</style>
       {/* Live Order Notification Toast */}
       {newOrderToast && (
         <div
@@ -1365,9 +1384,53 @@ export default function Admin() {
         </div>
       )}
 
+      {/* PRINT-ONLY 80MM THERMAL RECEIPT */}
+      {selectedOrderDetails && (
+        <div id="printable-receipt" style={{ display: 'none' }}>
+          <div style={{ textAlign: 'center', borderBottom: '2px dashed #000', paddingBottom: '10px', marginBottom: '10px' }}>
+            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold' }}>PIZZA KING SCHLESWIG</h2>
+            <p style={{ margin: '2px 0', fontSize: '13px' }}>Domziegelhof 12-14, 24837 Schleswig</p>
+            <p style={{ margin: '2px 0', fontSize: '13px' }}>Tel: 04621 - 999 461</p>
+          </div>
+          <div style={{ fontSize: '14px', marginBottom: '10px', borderBottom: '1px dashed #000', paddingBottom: '8px' }}>
+            <div><strong>Bestellung:</strong> #{selectedOrderDetails.id}</div>
+            <div><strong>Datum:</strong> {selectedOrderDetails.date} {selectedOrderDetails.time} Uhr</div>
+            <div><strong>Lieferzeit:</strong> {selectedOrderDetails.deliveryTime || 'Schnellstmöglich'}</div>
+          </div>
+          <div style={{ fontSize: '14px', marginBottom: '10px', borderBottom: '1px dashed #000', paddingBottom: '8px' }}>
+            <div><strong>Kunde:</strong> {selectedOrderDetails.customer}</div>
+            <div><strong>Tel:</strong> {selectedOrderDetails.phone || '-'}</div>
+            <div><strong>Adresse:</strong> {selectedOrderDetails.address}</div>
+          </div>
+          <div style={{ borderBottom: '2px dashed #000', paddingBottom: '10px', marginBottom: '10px' }}>
+            {(selectedOrderDetails.items || []).map((it, idx) => {
+              const isStr = typeof it === 'string';
+              const name = isStr ? it : it.name;
+              const qty = isStr ? 1 : (it.quantity || 1);
+              const singlePrice = isStr ? null : it.price;
+              const totalPrice = singlePrice ? (singlePrice * qty).toFixed(2).replace('.', ',') + ' €' : '';
+              return (
+                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '15px', fontWeight: 'bold', marginBottom: '6px', gap: '8px' }}>
+                  <span style={{ flex: 1 }}>{qty}x {name}</span>
+                  {totalPrice && <span style={{ whiteSpace: 'nowrap' }}>{totalPrice}</span>}
+                </div>
+              );
+            })}
+          </div>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '18px', fontWeight: 'bold', marginBottom: '10px' }}>
+            <span>GESAMTBETRAG:</span>
+            <span>{(selectedOrderDetails.total || 0).toFixed(2).replace('.', ',')} €</span>
+          </div>
+          <div style={{ fontSize: '14px', fontWeight: 'bold', borderTop: '1px dashed #000', paddingTop: '8px', textAlign: 'center' }}>
+            Zahlungsart: {selectedOrderDetails.payment}
+          </div>
+        </div>
+      )}
+
       {/* MODAL 3: LUXURIOUS ORDER DETAILS (STORE CLOSED / ROYAL GOLD STYLE) */}
       {selectedOrderDetails && (
         <div 
+          className="no-print"
           style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', zIndex: 10000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}
           onClick={() => setSelectedOrderDetails(null)}
         >
