@@ -268,18 +268,24 @@ export default function Admin() {
       <style>{`
         @media print {
           @page { margin: 4mm; }
-          body * { visibility: hidden !important; }
-          #printable-receipt, #printable-receipt * { visibility: visible !important; }
+          html, body {
+            height: auto !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            background: #ffffff !important;
+          }
+          .admin-container > *:not(#printable-receipt):not(style) {
+            display: none !important;
+          }
           #printable-receipt {
             display: block !important;
-            position: absolute !important;
-            left: 0 !important;
-            top: 0 !important;
+            position: static !important;
             width: 100% !important;
             background: #ffffff !important;
             color: #000000 !important;
             font-family: Arial, Helvetica, sans-serif !important;
-            padding: 4px !important;
+            padding: 2mm 5mm 4mm 2mm !important;
+            box-sizing: border-box !important;
           }
           .no-print { display: none !important; }
         }
@@ -1412,9 +1418,14 @@ export default function Admin() {
               const qty = isStr ? 1 : (it.quantity || 1);
               const singlePrice = isStr ? null : it.price;
               const totalPrice = singlePrice ? (singlePrice * qty).toFixed(2).replace('.', ',') + ' €' : '';
+              const numMatch = (name || '').match(/^0*(\d+\s*[a-zA-Z]?)\./);
+              const idMatch = !isStr && it.id ? String(it.id).match(/^0*(\d+[a-zA-Z]?)/) : null;
+              const artNo = (!isStr && it.articleNo) || (numMatch ? numMatch[1].replace(/\s+/g, '') : (idMatch ? idMatch[1] : ''));
               return (
                 <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', fontSize: '14px', fontWeight: 'bold', marginBottom: '7px', gap: '10px' }}>
-                  <span style={{ flex: 1, wordBreak: 'break-word' }}>{qty}x {name}</span>
+                  <span style={{ flex: 1, wordBreak: 'break-word' }}>
+                    {qty}x {artNo ? `[${artNo}] ` : ''}{name}
+                  </span>
                   {totalPrice && <span style={{ whiteSpace: 'nowrap', flexShrink: 0, textAlign: 'right' }}>{totalPrice}</span>}
                 </div>
               );
