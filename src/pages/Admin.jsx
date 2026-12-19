@@ -268,12 +268,14 @@ export default function Admin() {
       <style>{`
         @media print {
           @page { margin: 4mm; }
-          html, body {
+          html, body, #root, .admin-container {
+            min-height: 0 !important;
             height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
           }
+          header, nav, footer { display: none !important; }
           .admin-container > *:not(#printable-receipt):not(style) {
             display: none !important;
           }
