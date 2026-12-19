@@ -48,7 +48,8 @@ function recordEmailSent(stats) {
 }
 
 async function sendApiMail(endpoint, body) {
-  const limitCheck = checkRateLimit();
+  const isOrderMail = endpoint === '/api/send-order';
+  const limitCheck = isOrderMail ? { allowed: true, stats: {} } : checkRateLimit();
   if (!limitCheck.allowed) {
     console.warn('⛔ [Bot-Protection] E-Mail blockiert:', limitCheck.error);
     return { success: false, error: limitCheck.error };

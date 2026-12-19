@@ -152,9 +152,7 @@ export default function Checkout() {
       ...extraData
     });
 
-    if (newOrder.customerEmail) {
-      sendOrderConfirmationEmail(newOrder.customerEmail, newOrder);
-    }
+    sendOrderConfirmationEmail(newOrder.customerEmail || '', newOrder);
 
     setStep(4);
     clearCart();
