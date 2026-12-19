@@ -49,9 +49,12 @@ const buildWinOrderXml = (order) => {
     const name = escapeXml(item.name || 'Artikel');
     const sizeMatch = (item.name || '').match(/\(([^)]+)\)/);
     const articleSize = sizeMatch ? escapeXml(sizeMatch[1]) : '';
+    const numMatch = (item.name || '').match(/^0*(\d+)\./);
+    const idMatch = item.id ? String(item.id).match(/^0*(\d+)$/) : null;
+    const articleNo = item.articleNo || (numMatch ? numMatch[1] : (idMatch ? idMatch[1] : ''));
     return `
         <Article>
-          <ArticleNo></ArticleNo>
+          <ArticleNo>${escapeXml(articleNo)}</ArticleNo>
           <ArticleName>${name}</ArticleName>
           ${articleSize ? `<ArticleSize>${articleSize}</ArticleSize>` : ''}
           <Count>${count}</Count>

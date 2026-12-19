@@ -145,7 +145,7 @@ export default function Checkout() {
       phone: phone || 'Keine Angabe',
       address: addressStr,
       deliveryTime: deliveryTime?.label || 'Schnellstmöglich',
-      items: cartItems.map(i => ({ name: i.name, price: i.price, quantity: i.quantity, image: i.image })),
+      items: cartItems.map(i => ({ id: i.id, name: i.name, price: i.price, quantity: i.quantity, image: i.image })),
       total: finalTotal,
       payment: paymentLabel,
       discount: discountAmount > 0 ? discountCode : null,
