@@ -28,6 +28,15 @@ import { useAdmin } from '../context/AdminContext';
 import { sendVerificationEmail } from '../services/emailService';
 import './Admin.css';
 
+const getArtNo = (it) => {
+  if (!it || typeof it === 'string') return '';
+  if (it.articleNo) return String(it.articleNo);
+  const numMatch = (it.name || '').match(/^0*(\d+\s*[a-zA-Z]?)\./);
+  if (numMatch) return numMatch[1].replace(/\s+/g, '');
+  const idMatch = it.id ? String(it.id).match(/^0*(\d+[a-zA-Z]?)/) : null;
+  return idMatch ? idMatch[1] : '';
+};
+
 const safeText = (val, fallback = '') => {
   if (val === null || val === undefined) return fallback;
   if (typeof val === 'string') return val;
@@ -552,11 +561,16 @@ export default function Admin() {
                         </td>
                         <td>
                           <div style={{ fontSize: '0.85rem' }}>
-                            {(order.items || []).map((it, idx) => (
-                              <div key={idx}>
-                                {typeof it === 'string' ? it : `${it.quantity || 1}x ${it.name} (${(it.price * (it.quantity || 1)).toFixed(2).replace('.', ',')} €)`}
-                              </div>
-                            ))}
+                            {(order.items || []).map((it, idx) => {
+                              const artNo = getArtNo(it);
+                              return (
+                                <div key={idx}>
+                                  {typeof it === 'string'
+                                    ? it
+                                    : `${it.quantity || 1}x ${artNo ? `[${artNo}] ` : ''}${it.name} (${(it.price * (it.quantity || 1)).toFixed(2).replace('.', ',')} €)`}
+                                </div>
+                              );
+                            })}
                           </div>
                         </td>
                         <td>
@@ -1537,6 +1551,7 @@ export default function Admin() {
                     const qty = isStr ? 1 : (it.quantity || 1);
                     const singlePrice = isStr ? null : it.price;
                     const totalPrice = singlePrice ? (singlePrice * qty).toFixed(2).replace('.', ',') + ' €' : '';
+                    const artNo = getArtNo(it);
 
                     return (
                       <div 
@@ -1548,7 +1563,7 @@ export default function Admin() {
                             {qty}x
                           </span>
                           <span style={{ color: '#ffffff', fontWeight: '600', fontSize: '0.95rem' }}>
-                            {name}
+                            {artNo ? `[${artNo}] ` : ''}{name}
                           </span>
                         </div>
                         {totalPrice && (
