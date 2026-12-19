@@ -267,15 +267,16 @@ export default function Admin() {
     <div className="admin-container">
       <style>{`
         @media print {
-          @page { margin: 4mm; }
-          html, body, #root, .admin-container {
+          @page { size: 80mm auto; margin: 2mm; }
+          html, body, #root, main, .app, .admin-container {
             min-height: 0 !important;
             height: auto !important;
             margin: 0 !important;
             padding: 0 !important;
             background: #ffffff !important;
+            overflow: visible !important;
           }
-          header, nav, footer { display: none !important; }
+          header, nav, footer, .no-print { display: none !important; }
           .admin-container > *:not(#printable-receipt):not(style) {
             display: none !important;
           }
