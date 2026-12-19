@@ -358,14 +358,17 @@ const buildWinOrderXml = (order) => {
   const firstName = nameParts[0] || 'Gast';
   const lastName = nameParts.slice(1).join(' ') || '';
 
-  const articlesXml = (order?.items || []).map((item, idx) => {
+  const articlesXml = (order?.items || []).map((item) => {
     const price = Number(item.price || 0).toFixed(2);
     const count = parseInt(item.quantity || 1, 10);
     const name = escapeXml(item.name || 'Artikel');
+    const sizeMatch = (item.name || '').match(/\(([^)]+)\)/);
+    const articleSize = sizeMatch ? escapeXml(sizeMatch[1]) : '';
     return `
         <Article>
-          <ArticleNo>${idx + 1}</ArticleNo>
+          <ArticleNo></ArticleNo>
           <ArticleName>${name}</ArticleName>
+          ${articleSize ? `<ArticleSize>${articleSize}</ArticleSize>` : ''}
           <Count>${count}</Count>
           <Price>${price}</Price>
         </Article>`;
@@ -490,8 +493,8 @@ app.post('/api/send-order', orderLimiter, checkHoneypot, async (req, res) => {
       attachments: [
         {
           filename: `order_${order?.id || Date.now()}.xml`,
-          content: winOrderXml,
-          contentType: 'application/xml'
+          content: Buffer.from(winOrderXml, 'utf8'),
+          contentType: 'application/xml; charset=utf-8'
         }
       ]
     }).catch(err => console.error("Admin-Mail Fehler:", err));
