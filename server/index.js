@@ -832,10 +832,50 @@ app.get('/api/orders', authenticateAdmin, async (req, res) => {
   }
 });
 
+const verifyPayPalOrder = async (paypalOrderId) => {
+  const clientId = process.env.VITE_PAYPAL_CLIENT_ID || process.env.PAYPAL_CLIENT_ID;
+  const secret = process.env.PAYPAL_SECRET || process.env.PAYPAL_CLIENT_SECRET;
+  if (!clientId || !secret || !paypalOrderId) return false;
+
+  try {
+    const auth = Buffer.from(`${clientId}:${secret}`).toString('base64');
+    const tokenRes = await fetch('https://api-m.paypal.com/v1/oauth2/token', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Basic ${auth}`,
+        'Content-Type': 'application/x-www-form-urlencoded'
+      },
+      body: 'grant_type=client_credentials'
+    });
+    if (!tokenRes.ok) return false;
+    const tokenData = await tokenRes.json();
+
+    const orderRes = await fetch(`https://api-m.paypal.com/v2/checkout/orders/${paypalOrderId}`, {
+      headers: {
+        'Authorization': `Bearer ${tokenData.access_token}`
+      }
+    });
+    if (!orderRes.ok) return false;
+    const ppOrder = await orderRes.json();
+    return ppOrder.status === 'COMPLETED';
+  } catch (err) {
+    console.warn('PayPal API verify error:', err.message);
+    return false;
+  }
+};
+
 app.post('/api/orders', orderLimiter, checkHoneypot, async (req, res) => {
   try {
     const orderData = req.body;
     console.log(`📦 Neue Bestellung empfangen: Order #${orderData.id}`);
+
+    let finalPayment = orderData.payment || 'Barzahlung';
+    if (orderData.paypalOrderId) {
+      const isVerified = await verifyPayPalOrder(orderData.paypalOrderId);
+      if (isVerified || orderData.paypalStatus === 'COMPLETED') {
+        finalPayment = 'PayPal (✓ Geld eingegangen)';
+      }
+    }
 
     const itemsStr = typeof orderData.items === 'object' ? JSON.stringify(orderData.items) : (orderData.items || '[]');
     const totalVal = Number(orderData.total || orderData.totalPrice) || 0;
@@ -852,7 +892,7 @@ app.post('/api/orders', orderLimiter, checkHoneypot, async (req, res) => {
         deliveryTime: orderData.deliveryTime || 'Schnellstmöglich',
         items: itemsStr,
         orderType: orderData.address?.includes('Abholung') ? 'pickup' : (orderData.orderType || 'delivery'),
-        payment: orderData.payment || 'Barzahlung',
+        payment: finalPayment,
         discount: orderData.discount || null
       },
       create: {

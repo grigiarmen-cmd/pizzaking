@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   LayoutDashboard, 
   ShoppingBag, 
@@ -110,6 +110,38 @@ export default function Admin() {
   // Store Controls
   const [isOpenStore, setIsOpenStore] = useState(true);
   const [estimatedTime, setEstimatedTime] = useState('25-35 min');
+
+  // Live Order Notification Toast
+  const [newOrderToast, setNewOrderToast] = useState(null);
+  const knownOrderIdsRef = useRef(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    if (knownOrderIdsRef.current === null) {
+      knownOrderIdsRef.current = new Set(orders.map(o => String(o.id)));
+      return;
+    }
+    const newOrders = orders.filter(o => !knownOrderIdsRef.current.has(String(o.id)));
+    if (newOrders.length > 0) {
+      newOrders.forEach(o => knownOrderIdsRef.current.add(String(o.id)));
+      const latest = newOrders[0];
+      setNewOrderToast(latest);
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.frequency.value = 880;
+        gain.gain.setValueAtTime(0.15, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.4);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.4);
+      } catch (e) {}
+      const timer = setTimeout(() => setNewOrderToast(null), 10000);
+      return () => clearTimeout(timer);
+    }
+  }, [orders, isAuthenticated]);
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
@@ -233,6 +265,50 @@ export default function Admin() {
   // IF AUTHENTICATED: RENDER FULL ADMIN DASHBOARD
   return (
     <div className="admin-container">
+      {/* Live Order Notification Toast */}
+      {newOrderToast && (
+        <div
+          onClick={() => {
+            setSelectedOrderDetails(newOrderToast);
+            setNewOrderToast(null);
+          }}
+          style={{
+            position: 'fixed',
+            top: '20px',
+            right: '20px',
+            zIndex: 10001,
+            background: 'linear-gradient(135deg, #142619 0%, #0d1610 100%)',
+            border: '2px solid #22c55e',
+            borderRadius: '16px',
+            padding: '16px 22px',
+            boxShadow: '0 15px 40px rgba(0,0,0,0.8), 0 0 25px rgba(34,197,94,0.3)',
+            color: '#fff',
+            cursor: 'pointer',
+            maxWidth: '380px',
+            animation: 'fadeInScale 0.25s ease-out'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '6px' }}>
+            <span style={{ color: '#22c55e', fontWeight: 'bold', fontSize: '0.95rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              🔔 Neue Bestellung eingegangen!
+            </span>
+            <button
+              onClick={(e) => { e.stopPropagation(); setNewOrderToast(null); }}
+              style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer', padding: 0 }}
+            >
+              <X size={16} />
+            </button>
+          </div>
+          <div style={{ fontSize: '0.9rem', color: '#ddd' }}>
+            <strong>#{newOrderToast.id}</strong> • {newOrderToast.customer} • <strong>{(newOrderToast.total || 0).toFixed(2).replace('.', ',')} €</strong>
+          </div>
+          {(newOrderToast.payment || '').toLowerCase().includes('paypal') && (
+            <div style={{ marginTop: '6px', color: '#22c55e', fontSize: '0.82rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '4px' }}>
+              <CheckCircle size={14} /> PayPal: Geld ist eingegangen!
+            </div>
+          )}
+        </div>
+      )}
       {/* Top Header Bar */}
       <header className="admin-header-bar">
         <div className="admin-title-group">
@@ -459,9 +535,20 @@ export default function Admin() {
                           <strong style={{ fontSize: '1.1rem', color: '#ffffff' }}>{(order.total || 0).toFixed(2).replace('.', ',')} €</strong>
                         </td>
                         <td>
-                          <span style={{ fontSize: '0.85rem', color: '#cfa670', background: 'rgba(207,166,112,0.1)', padding: '4px 8px', borderRadius: '6px' }}>
-                            {order.payment}
-                          </span>
+                          {(order.payment || '').toLowerCase().includes('paypal') ? (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', alignItems: 'flex-start' }}>
+                              <span style={{ fontSize: '0.85rem', color: '#38bdf8', background: 'rgba(56,189,248,0.12)', padding: '4px 8px', borderRadius: '6px', fontWeight: 'bold' }}>
+                                PayPal
+                              </span>
+                              <span style={{ fontSize: '0.78rem', color: '#22c55e', background: 'rgba(34,197,94,0.15)', border: '1px solid rgba(34,197,94,0.35)', padding: '3px 8px', borderRadius: '6px', fontWeight: 'bold', display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                                <CheckCircle size={13} /> Geld ist eingegangen
+                              </span>
+                            </div>
+                          ) : (
+                            <span style={{ fontSize: '0.85rem', color: '#cfa670', background: 'rgba(207,166,112,0.1)', padding: '4px 8px', borderRadius: '6px' }}>
+                              {order.payment}
+                            </span>
+                          )}
                         </td>
                         <td>
                           <span className={`status-badge ${order.status}`}>

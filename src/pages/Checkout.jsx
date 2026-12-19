@@ -125,7 +125,7 @@ export default function Checkout() {
 
   const handlePrev = () => setStep(s => s - 1);
 
-  const handleCheckoutComplete = () => {
+  const handleCheckoutComplete = (extraData = {}) => {
     if (cartItems.length === 0) return;
     const minCheck = checkMinOrderRequirements();
     if (!minCheck.isValid) {
@@ -148,7 +148,8 @@ export default function Checkout() {
       items: cartItems.map(i => ({ name: i.name, price: i.price, quantity: i.quantity, image: i.image })),
       total: finalTotal,
       payment: paymentLabel,
-      discount: discountAmount > 0 ? discountCode : null
+      discount: discountAmount > 0 ? discountCode : null,
+      ...extraData
     });
 
     if (newOrder.customerEmail) {
@@ -380,7 +381,10 @@ export default function Checkout() {
                       }}
                       onApprove={(data, actions) => {
                         return actions.order.capture().then((details) => {
-                          handleCheckoutComplete();
+                          handleCheckoutComplete({
+                            paypalOrderId: data?.orderID || details?.id,
+                            paypalStatus: details?.status || 'COMPLETED'
+                          });
                         });
                       }}
                       onError={(err) => {
