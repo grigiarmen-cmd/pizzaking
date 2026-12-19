@@ -1386,23 +1386,26 @@ export default function Admin() {
 
       {/* PRINT-ONLY 80MM THERMAL RECEIPT */}
       {selectedOrderDetails && (
-        <div id="printable-receipt" style={{ display: 'none' }}>
-          <div style={{ textAlign: 'center', borderBottom: '2px dashed #000', paddingBottom: '10px', marginBottom: '10px' }}>
-            <h2 style={{ margin: 0, fontSize: '20px', fontWeight: 'bold' }}>PIZZA KING SCHLESWIG</h2>
-            <p style={{ margin: '2px 0', fontSize: '13px' }}>Domziegelhof 12-14, 24837 Schleswig</p>
-            <p style={{ margin: '2px 0', fontSize: '13px' }}>Tel: 04621 - 999 461</p>
+        <div id="printable-receipt" style={{ display: 'none', boxSizing: 'border-box', width: '100%', padding: '2mm 5mm 4mm 2mm' }}>
+          <div style={{ textAlign: 'center', borderBottom: '2px solid #000', paddingBottom: '8px', marginBottom: '10px' }}>
+            <h2 style={{ margin: 0, fontSize: '21px', fontWeight: '900', letterSpacing: '0.5px' }}>PIZZA KING SCHLESWIG</h2>
+            <p style={{ margin: '3px 0', fontSize: '12px' }}>Domziegelhof 12-14, 24837 Schleswig</p>
+            <p style={{ margin: '2px 0', fontSize: '12px' }}>Tel: 04621 - 999 461</p>
           </div>
-          <div style={{ fontSize: '14px', marginBottom: '10px', borderBottom: '1px dashed #000', paddingBottom: '8px' }}>
+
+          <div style={{ fontSize: '13px', marginBottom: '10px', borderBottom: '1px dashed #000', paddingBottom: '8px', lineHeight: '1.45' }}>
             <div><strong>Bestellung:</strong> #{selectedOrderDetails.id}</div>
-            <div><strong>Datum:</strong> {selectedOrderDetails.date} {selectedOrderDetails.time} Uhr</div>
+            <div><strong>Datum:</strong> {selectedOrderDetails.date} • {selectedOrderDetails.time} Uhr</div>
             <div><strong>Lieferzeit:</strong> {selectedOrderDetails.deliveryTime || 'Schnellstmöglich'}</div>
           </div>
-          <div style={{ fontSize: '14px', marginBottom: '10px', borderBottom: '1px dashed #000', paddingBottom: '8px' }}>
-            <div><strong>Kunde:</strong> {selectedOrderDetails.customer}</div>
+
+          <div style={{ fontSize: '14px', marginBottom: '10px', borderBottom: '1px dashed #000', paddingBottom: '8px', lineHeight: '1.45' }}>
+            <div style={{ fontSize: '15px' }}><strong>Kunde: {selectedOrderDetails.customer}</strong></div>
             <div><strong>Tel:</strong> {selectedOrderDetails.phone || '-'}</div>
             <div><strong>Adresse:</strong> {selectedOrderDetails.address}</div>
           </div>
-          <div style={{ borderBottom: '2px dashed #000', paddingBottom: '10px', marginBottom: '10px' }}>
+
+          <div style={{ borderBottom: '2px solid #000', paddingBottom: '8px', marginBottom: '10px' }}>
             {(selectedOrderDetails.items || []).map((it, idx) => {
               const isStr = typeof it === 'string';
               const name = isStr ? it : it.name;
@@ -1410,19 +1413,23 @@ export default function Admin() {
               const singlePrice = isStr ? null : it.price;
               const totalPrice = singlePrice ? (singlePrice * qty).toFixed(2).replace('.', ',') + ' €' : '';
               return (
-                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', fontSize: '15px', fontWeight: 'bold', marginBottom: '6px', gap: '8px' }}>
-                  <span style={{ flex: 1 }}>{qty}x {name}</span>
-                  {totalPrice && <span style={{ whiteSpace: 'nowrap' }}>{totalPrice}</span>}
+                <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', fontSize: '14px', fontWeight: 'bold', marginBottom: '7px', gap: '10px' }}>
+                  <span style={{ flex: 1, wordBreak: 'break-word' }}>{qty}x {name}</span>
+                  {totalPrice && <span style={{ whiteSpace: 'nowrap', flexShrink: 0, textAlign: 'right' }}>{totalPrice}</span>}
                 </div>
               );
             })}
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '18px', fontWeight: 'bold', marginBottom: '10px' }}>
+
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '18px', fontWeight: '900', marginBottom: '10px' }}>
             <span>GESAMTBETRAG:</span>
-            <span>{(selectedOrderDetails.total || 0).toFixed(2).replace('.', ',')} €</span>
+            <span style={{ whiteSpace: 'nowrap' }}>{(selectedOrderDetails.total || 0).toFixed(2).replace('.', ',')} €</span>
           </div>
-          <div style={{ fontSize: '14px', fontWeight: 'bold', borderTop: '1px dashed #000', paddingTop: '8px', textAlign: 'center' }}>
-            Zahlungsart: {selectedOrderDetails.payment}
+
+          <div style={{ border: '2px solid #000', padding: '8px', textAlign: 'center', fontSize: '14px', fontWeight: '900', borderRadius: '4px' }}>
+            {(selectedOrderDetails.payment || '').toLowerCase().includes('paypal')
+              ? '✓ BEZAHLT (PayPal - Geld eingegangen)'
+              : `ZAHLUNGSART: ${selectedOrderDetails.payment}`}
           </div>
         </div>
       )}
