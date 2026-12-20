@@ -1797,7 +1797,7 @@ export const menuData = [
         "image": "/Portion_Mayo_2K_202609082103.jpeg"
       },
       {
-        "id": "112-KS",
+        "id": "142a",
         "name": "Portion Knoblauch-Sauce (Dip)",
         "desc": {
           "de": "Portion Knoblauch-Sauce",

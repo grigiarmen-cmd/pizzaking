@@ -52,7 +52,7 @@ const strictAuthLimiter = rateLimit({
 
 const orderLimiter = rateLimit({
   windowMs: 10 * 60 * 1000, // 10 Minuten
-  max: 10, // Max 10 Bestellungen per IP pro 10 Min
+  max: 60, // Max 60 Bestellungen per IP pro 10 Min
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: 'Zu viele Bestellversuche. Bitte warte einen Moment.' }
