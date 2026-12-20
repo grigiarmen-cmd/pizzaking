@@ -170,7 +170,7 @@ export function AdminProvider({ children }) {
               syncLocalOrdersToDb(data);
             }
             setOrders(prev => {
-              if (prev.length === data.length && prev[0]?.id === data[0]?.id && prev[0]?.status === data[0]?.status) {
+              if (JSON.stringify(prev) === JSON.stringify(data)) {
                 return prev;
               }
               return data;
