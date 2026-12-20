@@ -160,7 +160,8 @@ export function AdminProvider({ children }) {
     let hasMigratedLocal = false;
 
     let pollTick = 0;
-    const pollAll = () => {
+    const pollAll = (force = false) => {
+      if (!force && typeof document !== 'undefined' && document.hidden) return;
       pollTick++;
       // 1. Orders Live-Sync (every 3 seconds)
       fetch(`${API_URL}/orders`, { cache: 'no-store', headers: tokenHeader })
@@ -206,10 +207,15 @@ export function AdminProvider({ children }) {
       }
     };
 
-    pollAll();
-    const interval = setInterval(pollAll, 3000); // 3 seconds live polling for orders
+    pollAll(true);
+    const interval = setInterval(() => pollAll(false), 3000); // 3 seconds live polling for orders
+    const handleVisibility = () => {
+      if (!document.hidden) pollAll(true);
+    };
+    document.addEventListener('visibilitychange', handleVisibility);
     return () => {
       clearInterval(interval);
+      document.removeEventListener('visibilitychange', handleVisibility);
       window.removeEventListener('storage', handleStorageChange);
     };
   }, [adminToken, isAuthenticated]);
