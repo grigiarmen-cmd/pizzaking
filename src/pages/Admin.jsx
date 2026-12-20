@@ -90,8 +90,9 @@ export default function Admin() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedOrderDetails, setSelectedOrderDetails] = useState(null);
 
-  // Payment Filter state for Orders
+  // Payment & Date Filter state for Orders
   const [paymentFilter, setPaymentFilter] = useState('all');
+  const [dateFilter, setDateFilter] = useState(''); // YYYY-MM-DD, empty = all days
 
   // Dish Multi-Select & Bulk Pricing State
   const [selectedItemIds, setSelectedItemIds] = useState([]);
@@ -475,6 +476,26 @@ export default function Admin() {
                 </div>
 
                 <div style={{ display: 'flex', gap: '12px', alignItems: 'center', flexWrap: 'wrap' }}>
+                  {/* Date Filter (Filter by Day) */}
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    <span style={{ fontSize: '0.85rem', color: '#888' }}>Datum:</span>
+                    <input
+                      type="date"
+                      value={dateFilter}
+                      onChange={(e) => setDateFilter(e.target.value)}
+                      style={{ background: '#121312', color: '#cfa670', border: '1px solid rgba(207,166,112,0.3)', padding: '7px 12px', borderRadius: '10px', outline: 'none', cursor: 'pointer', colorScheme: 'dark' }}
+                    />
+                    {dateFilter && (
+                      <button
+                        type="button"
+                        onClick={() => setDateFilter('')}
+                        style={{ background: 'rgba(207,166,112,0.15)', color: '#cfa670', border: '1px solid rgba(207,166,112,0.3)', padding: '7px 10px', borderRadius: '8px', cursor: 'pointer', fontSize: '0.8rem', fontWeight: 'bold' }}
+                      >
+                        Alle Tage
+                      </button>
+                    )}
+                  </div>
+
                   {/* Payment Filter Dropdown & Bulk Delete Barzahlung */}
                   <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <span style={{ fontSize: '0.85rem', color: '#888' }}>Zahlungsart:</span>
@@ -548,6 +569,12 @@ export default function Admin() {
                   <tbody>
                     {orders
                       .filter(order => {
+                        if (dateFilter) {
+                          const [y, m, d] = dateFilter.split('-');
+                          const formattedFilter = `${Number(d)}.${Number(m)}.${y}`;
+                          const paddedFilter = `${d}.${m}.${y}`;
+                          if (order.date !== formattedFilter && order.date !== paddedFilter) return false;
+                        }
                         if (paymentFilter === 'bar') return (order.payment || '').toLowerCase().includes('bar');
                         if (paymentFilter === 'ec') return (order.payment || '').toLowerCase().includes('ec') || (order.payment || '').toLowerCase().includes('kart');
                         if (paymentFilter === 'paypal') return (order.payment || '').toLowerCase().includes('paypal');

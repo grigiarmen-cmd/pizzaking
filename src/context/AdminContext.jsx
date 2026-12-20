@@ -515,8 +515,14 @@ export function AdminProvider({ children }) {
   };
 
   const deleteCashOrders = async () => {
-    // Optimistic UI update
-    setOrders(prev => prev.filter(o => !(o.payment || '').toLowerCase().includes('bar')));
+    // Optimistic UI update + immediately clean localStorage so they never come back
+    setOrders(prev => {
+      const filtered = prev.filter(o => !(o.payment || '').toLowerCase().includes('bar'));
+      try {
+        localStorage.setItem('pk_orders', JSON.stringify(filtered));
+      } catch (e) {}
+      return filtered;
+    });
     try {
       const tokenHeader = adminToken && adminToken !== 'local-admin-token' 
         ? { 'Authorization': `Bearer ${adminToken}`, 'Content-Type': 'application/json' } 
