@@ -805,8 +805,8 @@ app.get('/api/user/orders', authenticateToken, async (req, res) => {
       return {
         ...o,
         total: o.totalPrice,
-        date: new Date(o.createdAt).toLocaleDateString('de-DE'),
-        time: new Date(o.createdAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+        date: new Date(o.createdAt).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' }),
+        time: new Date(o.createdAt).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }),
         items: parsedItems
       };
     });
@@ -833,8 +833,8 @@ app.get('/api/orders', authenticateAdmin, async (req, res) => {
       return {
         ...o,
         total: o.totalPrice,
-        date: new Date(o.createdAt).toLocaleDateString('de-DE'),
-        time: new Date(o.createdAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
+        date: new Date(o.createdAt).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' }),
+        time: new Date(o.createdAt).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }),
         items: parsedItems
       };
     });
