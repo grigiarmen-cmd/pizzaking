@@ -159,8 +159,10 @@ export function AdminProvider({ children }) {
 
     let hasMigratedLocal = false;
 
+    let pollTick = 0;
     const pollAll = () => {
-      // 1. Orders Live-Sync
+      pollTick++;
+      // 1. Orders Live-Sync (every 3 seconds)
       fetch(`${API_URL}/orders`, { cache: 'no-store', headers: tokenHeader })
         .then(res => res.json())
         .then(data => {
@@ -179,33 +181,33 @@ export function AdminProvider({ children }) {
         })
         .catch(err => console.error("Auto-Polling Fehler (Bestellungen):", err));
 
-      // 2. All Users
-      fetch(`${API_URL}/admin/users`, { cache: 'no-store', headers: tokenHeader })
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data)) setAllUsers(data);
-        })
-        .catch(err => console.error("Auto-Polling Fehler (Benutzer):", err));
+      // 2-4. Users, Newsletter & Blacklist only every ~30 seconds (saves 90% API traffic)
+      if (pollTick === 1 || pollTick % 10 === 0) {
+        fetch(`${API_URL}/admin/users`, { cache: 'no-store', headers: tokenHeader })
+          .then(res => res.json())
+          .then(data => {
+            if (Array.isArray(data)) setAllUsers(data);
+          })
+          .catch(err => console.error("Auto-Polling Fehler (Benutzer):", err));
 
-      // 3. Newsletter Subscribers
-      fetch(`${API_URL}/admin/newsletter`, { cache: 'no-store', headers: tokenHeader })
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data)) setNewsletterSubscribers(data);
-        })
-        .catch(err => console.error("Auto-Polling Fehler (Newsletter):", err));
+        fetch(`${API_URL}/admin/newsletter`, { cache: 'no-store', headers: tokenHeader })
+          .then(res => res.json())
+          .then(data => {
+            if (Array.isArray(data)) setNewsletterSubscribers(data);
+          })
+          .catch(err => console.error("Auto-Polling Fehler (Newsletter):", err));
 
-      // 4. Blacklist
-      fetch(`${API_URL}/admin/blacklist`, { cache: 'no-store', headers: tokenHeader })
-        .then(res => res.json())
-        .then(data => {
-          if (Array.isArray(data)) setBlacklistedEmails(data);
-        })
-        .catch(err => console.error("Auto-Polling Fehler (Blacklist):", err));
+        fetch(`${API_URL}/admin/blacklist`, { cache: 'no-store', headers: tokenHeader })
+          .then(res => res.json())
+          .then(data => {
+            if (Array.isArray(data)) setBlacklistedEmails(data);
+          })
+          .catch(err => console.error("Auto-Polling Fehler (Blacklist):", err));
+      }
     };
 
     pollAll();
-    const interval = setInterval(pollAll, 2500); // 2.5 seconds live polling
+    const interval = setInterval(pollAll, 3000); // 3 seconds live polling for orders
     return () => {
       clearInterval(interval);
       window.removeEventListener('storage', handleStorageChange);
