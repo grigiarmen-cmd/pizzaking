@@ -63,6 +63,15 @@ const buildWinOrderXml = (order) => {
         </Article>`;
   }).join('');
 
+  const itemNotes = (order?.items || [])
+    .map(i => {
+      const n = i.name || '';
+      const m = n.match(/Anmerkung:\s*([^|+]+)/i);
+      return m ? `${n.split('|')[0].trim()}: ${m[1].trim()}` : (i.note || i.comment || '');
+    })
+    .filter(Boolean)
+    .join(' | ');
+
   const total = Number(order?.total || 0).toFixed(2);
   const deliverType = rawAddr.toLowerCase().includes('abholung') ? 'Abholung' : 'Lieferung';
 
@@ -86,7 +95,7 @@ const buildWinOrderXml = (order) => {
       <AddInfo>
         <PaymentType>${escapeXml(order?.payment || 'Barzahlung')}</PaymentType>
         <DeliverType>${deliverType}</DeliverType>
-        <Comment>Lieferzeit: ${escapeXml(order?.deliveryTime || 'Schnellstmöglich')}</Comment>
+        <Comment>Lieferzeit: ${escapeXml(order?.deliveryTime || 'Schnellstmöglich')}${itemNotes ? ` | Anmerkungen: ${escapeXml(itemNotes)}` : ''}</Comment>
         <Total>${total}</Total>
       </AddInfo>
       <ArticleList>${articlesXml}
