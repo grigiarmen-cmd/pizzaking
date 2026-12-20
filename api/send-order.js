@@ -46,12 +46,44 @@ const buildWinOrderXml = (order) => {
   const articlesXml = (order?.items || []).map((item) => {
     const price = Number(item.price || 0).toFixed(2);
     const count = parseInt(item.quantity || 1, 10);
-    const name = escapeXml(item.name || 'Artikel');
-    const sizeMatch = (item.name || '').match(/\(([^)]+)\)/);
+    const rawName = item.name || 'Artikel';
+    const name = escapeXml(rawName);
+    const sizeMatch = rawName.match(/\(([^)]+)\)/);
     const articleSize = sizeMatch ? escapeXml(sizeMatch[1]) : '';
-    const numMatch = (item.name || '').match(/^0*(\d+\s*[a-zA-Z]?)\./);
+    const numMatch = rawName.match(/^0*(\d+\s*[a-zA-Z]?)\./);
     const idMatch = item.id ? String(item.id).match(/^0*(\d+[a-zA-Z]?)/) : null;
     const articleNo = item.articleNo || (numMatch ? numMatch[1].replace(/\s+/g, '') : (idMatch ? idMatch[1] : ''));
+
+    // Extract extras / toppings / beläge into <SubArticleList> so WinOrder attaches them directly to this article
+    const subParts = [];
+    const plusParts = rawName.split(/\s*\+\s*/).slice(1);
+    plusParts.forEach(part => {
+      const cleanPart = part.split('|')[0].trim();
+      if (!cleanPart) return;
+      if (/^(Extra|Extras):/i.test(cleanPart)) {
+        const list = cleanPart.replace(/^(Extra|Extras):\s*/i, '').split(',').map(s => s.trim()).filter(Boolean);
+        list.forEach(z => subParts.push(`+ ${z}`));
+      } else {
+        subParts.push(`+ ${cleanPart}`);
+      }
+    });
+    const belagMatch = rawName.match(/\s+-\s+(Belag|Beläge|Beilagen|Saucen):\s*([^+|]+)/i);
+    if (belagMatch) {
+      const list = belagMatch[2].split(',').map(s => s.trim()).filter(Boolean);
+      list.forEach(z => subParts.push(`+ ${z}`));
+    }
+
+    const subArticlesXml = subParts.length > 0
+      ? `\n          <SubArticleList>${subParts.map(sp => `
+            <SubArticle>
+              <ArticleNo></ArticleNo>
+              <ArticleName>${escapeXml(sp)}</ArticleName>
+              <Count>1</Count>
+              <Price>0.00</Price>
+            </SubArticle>`).join('')}
+          </SubArticleList>`
+      : '';
+
     return `
         <Article>
           <ArticleNo>${escapeXml(articleNo)}</ArticleNo>
@@ -59,19 +91,19 @@ const buildWinOrderXml = (order) => {
           ${articleSize ? `<ArticleSize>${articleSize}</ArticleSize>` : ''}
           <Count>${count}</Count>
           <Price>${price}</Price>
-          <Comment>${name}</Comment>
+          <Comment>${name}</Comment>${subArticlesXml}
         </Article>`;
   }).join('');
 
+  // Only put actual customer Anmerkungen (free-text notes) in AddInfo <Comment>
   const itemNotes = (order?.items || [])
     .map(i => {
       const n = i.name || '';
-      const hasExtras = n.includes('+') || n.includes('|') || n.includes(' - ');
-      if (hasExtras) return n;
-      return i.note || i.comment || '';
+      const m = n.match(/Anmerkung:\s*([^|+]+)/i);
+      return m ? `${n.split('|')[0].split('+')[0].trim()}: ${m[1].trim()}` : (i.note || i.comment || '');
     })
     .filter(Boolean)
-    .join(' // ');
+    .join(' | ');
 
   const total = Number(order?.total || 0).toFixed(2);
   const deliverType = rawAddr.toLowerCase().includes('abholung') ? 'Abholung' : 'Lieferung';
