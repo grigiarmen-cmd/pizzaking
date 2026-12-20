@@ -95,6 +95,10 @@ export default function Checkout() {
     // 3. Main meal requirement: Must contain at least 1 food/meal item (not only sauces, dips, drinks, or cigarettes)
     const hasMainMeal = cartItems.some(item => {
       const name = (item.name || '').toLowerCase();
+      // If it has dish modifiers (+, Beilagen:, Saucen:, Extra:, cm), it's definitely a main meal
+      if (name.includes('beilagen:') || name.includes('saucen:') || name.includes('+') || name.includes('cm)')) {
+        return true;
+      }
       // Exclude standalone sauces, dips, drinks, cigarettes
       const isSauceOrDip = name.includes('ketchup') || name.includes('mayo') || name.includes('sauce') || name.includes('dip') || name.includes('tzatziki') || name.includes('remoulade');
       const isDrink = name.includes('cola') || name.includes('sprite') || name.includes('fanta') || name.includes('mezzo') || name.includes('red bull') || name.includes('pilsener') || name.includes('radler') || name.includes('bier') || name.includes('wodka') || name.includes('whiskey') || name.includes('chivas') || name.includes('jameson') || name.includes('jack daniel') || name.includes('oldesloer') || name.includes('limo');

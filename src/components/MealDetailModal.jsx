@@ -255,7 +255,7 @@ export default function MealDetailModal({ isOpen, onClose, product, addToCart })
 
   const pbToppingsPrice = selectedPbToppings.length * 1.20;
 
-  const extraSidesPrice = selectedSideDishes.reduce((sum, s) => sum + s.price, 0);
+  const extraSidesPrice = selectedSideDishes.reduce((sum, s, idx) => sum + (idx === 0 ? 0 : s.price), 0);
   const extraDressingsCost = selectedDressings.length > 1 ? selectedDressings.slice(1).reduce((sum, d) => sum + d.price, 0) : 0;
   const hasFreeFirstSauce = isSnack || isFladenbrot || isCroque;
   const extraSaucesCost = (hasFreeFirstSauce && selectedSauces.length > 0) ? selectedSauces.slice(1).reduce((sum, s) => sum + s.price, 0) : selectedSauces.reduce((sum, s) => sum + s.price, 0);
