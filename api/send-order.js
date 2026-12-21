@@ -105,7 +105,10 @@ const buildWinOrderXml = (order) => {
     .filter(Boolean)
     .join(' | ');
 
-  const total = Number(order?.total || 0).toFixed(2);
+  const itemsSum = (order?.items || []).reduce((sum, item) => sum + (Number(item.price || 0) * parseInt(item.quantity || 1, 10)), 0);
+  const totalNum = Number(order?.total || 0);
+  const total = totalNum.toFixed(2);
+  const discountVal = itemsSum > totalNum + 0.01 ? (itemsSum - totalNum).toFixed(2) : '0.00';
   const deliverType = rawAddr.toLowerCase().includes('abholung') ? 'Abholung' : 'Lieferung';
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -128,6 +131,7 @@ const buildWinOrderXml = (order) => {
       <AddInfo>
         <PaymentType>${escapeXml(order?.payment || 'Barzahlung')}</PaymentType>
         <DeliverType>${deliverType}</DeliverType>
+        <DiscountValue>${discountVal}</DiscountValue>
         <Comment>Lieferzeit: ${escapeXml(order?.deliveryTime || 'Schnellstmöglich')}${itemNotes ? ` | Anmerkungen: ${escapeXml(itemNotes)}` : ''}</Comment>
         <Total>${total}</Total>
       </AddInfo>
