@@ -1499,6 +1499,12 @@ export default function Admin() {
             <span style={{ whiteSpace: 'nowrap' }}>{(selectedOrderDetails.total || 0).toFixed(2).replace('.', ',')} €</span>
           </div>
 
+          {selectedOrderDetails.discount && (
+            <div style={{ fontSize: '13px', fontWeight: 'bold', textAlign: 'right', marginBottom: '8px' }}>
+              Inkl. Rabattcode: {selectedOrderDetails.discount}
+            </div>
+          )}
+
           <div style={{ border: '2px solid #000', padding: '8px', textAlign: 'center', fontSize: '14px', fontWeight: '900', borderRadius: '4px' }}>
             {(selectedOrderDetails.payment || '').toLowerCase().includes('paypal')
               ? '✓ BEZAHLT (PayPal - Geld eingegangen)'
@@ -1623,13 +1629,21 @@ export default function Admin() {
               </div>
 
               {/* Total Revenue Summary */}
-              <div style={{ background: 'rgba(207,166,112,0.1)', border: '1px solid rgba(207,166,112,0.3)', borderRadius: '14px', padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <span style={{ fontFamily: 'Cinzel, serif', color: '#cfa670', fontSize: '1.1rem', letterSpacing: '1px' }}>
-                  GESAMTBETRAG
-                </span>
-                <span style={{ color: '#ffffff', fontSize: '1.4rem', fontWeight: 'bold' }}>
-                  {(selectedOrderDetails.total || 0).toFixed(2).replace('.', ',')} €
-                </span>
+              <div style={{ background: 'rgba(207,166,112,0.1)', border: '1px solid rgba(207,166,112,0.3)', borderRadius: '14px', padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                {selectedOrderDetails.discount && (
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem', color: '#22c55e', fontWeight: 'bold' }}>
+                    <span>Rabattcode eingelöst:</span>
+                    <span>{selectedOrderDetails.discount} (-10%)</span>
+                  </div>
+                )}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontFamily: 'Cinzel, serif', color: '#cfa670', fontSize: '1.1rem', letterSpacing: '1px' }}>
+                    GESAMTBETRAG
+                  </span>
+                  <span style={{ color: '#ffffff', fontSize: '1.4rem', fontWeight: 'bold' }}>
+                    {(selectedOrderDetails.total || 0).toFixed(2).replace('.', ',')} €
+                  </span>
+                </div>
               </div>
             </div>
 
