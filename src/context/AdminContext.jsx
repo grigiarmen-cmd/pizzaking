@@ -136,29 +136,6 @@ export function AdminProvider({ children }) {
       ? { 'Authorization': `Bearer ${adminToken}`, 'Content-Type': 'application/json' } 
       : { 'Authorization': 'Bearer local-admin-token', 'Content-Type': 'application/json' };
 
-    // Automatische Migration: Lokale alte Bestellungen aus dem Browser einmalig in die Neon-Cloud synchronisieren
-    const syncLocalOrdersToDb = (serverOrders) => {
-      try {
-        const saved = localStorage.getItem('pk_orders');
-        if (saved) {
-          const localList = JSON.parse(saved);
-          if (Array.isArray(localList) && localList.length > 0) {
-            const serverIds = new Set((serverOrders || []).map(o => String(o.id)));
-            const missingOrders = localList.filter(o => o.id && !serverIds.has(String(o.id)));
-            if (missingOrders.length > 0) {
-              fetch(`${API_URL}/orders/sync`, {
-                method: 'POST',
-                headers: tokenHeader,
-                body: JSON.stringify({ orders: missingOrders })
-              }).catch(err => console.warn('Alte Bestellungen Sync fehlgeschlagen:', err));
-            }
-          }
-        }
-      } catch (e) {}
-    };
-
-    let hasMigratedLocal = false;
-
     let pollTick = 0;
     const pollAll = (force = false) => {
       if (!force && typeof document !== 'undefined' && document.hidden) return;
@@ -168,10 +145,6 @@ export function AdminProvider({ children }) {
         .then(res => res.json())
         .then(data => {
           if (Array.isArray(data)) {
-            if (!hasMigratedLocal) {
-              hasMigratedLocal = true;
-              syncLocalOrdersToDb(data);
-            }
             setOrders(prev => {
               if (JSON.stringify(prev) === JSON.stringify(data)) {
                 return prev;
