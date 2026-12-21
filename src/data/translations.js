@@ -60,7 +60,7 @@ export const t = {
     newsletterDesc: 'Abonniere jetzt den Pizza King Newsletter & erhalte 10% Rabatt auf deine nächste Bestellung sowie exklusive Angebote direkt per E-Mail!',
     subscribe: 'ABONNIEREN',
     emailPlaceholder: 'Deine E-Mail-Adresse eingeben...',
-    thanksCode: 'Vielen Dank! Dein 10% Gutscheincode lautet: KING10',
+    thanksCode: 'Vielen Dank! Dein 10% Gutscheincode wurde dir per E-Mail zugesendet.',
 
     // Menu Page
     noDishes: 'Keine Gerichte in dieser Kategorie.',
@@ -162,7 +162,7 @@ export const t = {
     newsletterDesc: 'Subscribe to the Pizza King Newsletter now & get a 10% discount on your next order as well as exclusive offers directly via email!',
     subscribe: 'SUBSCRIBE',
     emailPlaceholder: 'Enter your email address...',
-    thanksCode: 'Thank you! Your 10% discount code is: KING10',
+    thanksCode: 'Thank you! Your 10% discount code has been sent to your email.',
 
     // Menu Page
     noDishes: 'No dishes in this category.',
@@ -264,7 +264,7 @@ export const t = {
     newsletterDesc: 'Подпишитесь на рассылку Pizza King прямо сейчас и получите скидку 10% на следующий заказ, а также эксклюзивные предложения на email!',
     subscribe: 'ПОДПИСАТЬСЯ',
     emailPlaceholder: 'Введите ваш email...',
-    thanksCode: 'Спасибо! Ваш промокод на скидку 10%: KING10',
+    thanksCode: 'Спасибо! Ваш промокод на скидку 10% отправлен на вашу почту.',
 
     // Menu Page
     noDishes: 'В этой категории нет блюд.',

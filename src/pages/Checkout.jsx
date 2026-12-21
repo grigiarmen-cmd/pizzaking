@@ -41,11 +41,7 @@ export default function Checkout() {
     if (!discountCode) return;
     const cleanCode = discountCode.trim().toUpperCase();
 
-    // Client-side fallback check for KING10 or static codes
-    if (cleanCode === 'KING10') {
-      setDiscountAmount(10);
-      return;
-    }
+    if (!cleanCode) return;
 
     try {
       const { API_URL } = await import('../api');

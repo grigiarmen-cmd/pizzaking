@@ -593,7 +593,7 @@ export default function Home() {
                 style={{ background: 'rgba(207, 166, 112, 0.2)', border: '1px solid #cfa670', color: '#ffffff', padding: '18px 24px', borderRadius: '40px', display: 'inline-flex', alignItems: 'center', gap: '10px' }}
               >
                 <CheckCircle size={20} color="#cfa670" />
-                <span>Vielen Dank! E-Mail wurde gesendet. Dein Gutscheincode: <strong style={{ color: '#cfa670' }}>{createdCode || 'KING10'}</strong></span>
+                <span>Vielen Dank! Dein persönlicher 10% Gutscheincode wurde an deine E-Mail gesendet!</span>
               </motion.div>
             ) : (
               <form 

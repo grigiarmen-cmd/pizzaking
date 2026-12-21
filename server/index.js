@@ -680,11 +680,6 @@ app.post('/api/discount/validate', async (req, res) => {
 
     const trimmedCode = code.trim().toUpperCase();
 
-    // Universal static code KING10 support
-    if (trimmedCode === 'KING10') {
-      return res.json({ success: true, discount: 10 });
-    }
-
     // Database lookup for dynamically generated newsletter codes
     if (prisma && prisma.discountCode) {
       const discountCode = await prisma.discountCode.findFirst({
