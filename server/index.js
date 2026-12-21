@@ -389,9 +389,9 @@ const buildWinOrderXml = (order) => {
     }
     const noteMatch = rawName.match(/Anmerkung:\s*([^|+]+)/i);
     if (noteMatch) {
-      subParts.push(`Anmerkung: ${noteMatch[1].trim()}`);
+      subParts.push(`${noteMatch[1].trim()}`);
     } else if (item.note || item.comment) {
-      subParts.push(`Anmerkung: ${String(item.note || item.comment).trim()}`);
+      subParts.push(`${String(item.note || item.comment).trim()}`);
     }
 
     const subArticlesXml = subParts.length > 0

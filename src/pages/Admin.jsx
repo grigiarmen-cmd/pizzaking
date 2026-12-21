@@ -1486,7 +1486,7 @@ export default function Admin() {
               return (
                 <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', fontSize: '14px', fontWeight: 'bold', marginBottom: '7px', gap: '10px' }}>
                   <span style={{ flex: 1, wordBreak: 'break-word' }}>
-                    {qty}x {artNo ? `[${artNo}] ` : ''}{name}
+                    {qty}x {artNo ? `[${artNo}] ` : ''}{String(name).replace(/\s*\|\s*Anmerkung:\s*/gi, ' - ')}
                   </span>
                   {totalPrice && <span style={{ whiteSpace: 'nowrap', flexShrink: 0, textAlign: 'right' }}>{totalPrice}</span>}
                 </div>
