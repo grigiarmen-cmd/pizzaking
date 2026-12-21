@@ -303,8 +303,17 @@ export async function validateRealAddressWithOSM(street, plz, city) {
     }
 
     const data = await response.json();
+    const streetLower = (streetOnly || cleanStreet).toLowerCase();
 
-    if (data && data.length > 0) {
+    const matchesRoadAndZip = (list) => Array.isArray(list) && list.some(item => {
+      const road = (item.address?.road || item.address?.pedestrian || item.address?.footway || '').toLowerCase();
+      const zip = (item.address?.postcode || '').trim();
+      const roadMatches = road && (road.includes(streetLower) || streetLower.includes(road));
+      const zipMatches = !zip || zip === cleanPlz;
+      return roadMatches && zipMatches;
+    });
+
+    if (matchesRoadAndZip(data)) {
       return { isValid: true };
     }
 
@@ -317,8 +326,7 @@ export async function validateRealAddressWithOSM(street, plz, city) {
 
     if (fallbackRes.ok) {
       const fallbackData = await fallbackRes.json();
-      if (fallbackData && fallbackData.length > 0) {
-        // The street exists in that town/zip! Accept the address.
+      if (matchesRoadAndZip(fallbackData)) {
         return { isValid: true };
       }
     }
@@ -331,7 +339,7 @@ export async function validateRealAddressWithOSM(street, plz, city) {
 
     if (generalRes.ok) {
       const generalData = await generalRes.json();
-      if (generalData && generalData.length > 0) {
+      if (matchesRoadAndZip(generalData)) {
         return { isValid: true };
       }
     }
