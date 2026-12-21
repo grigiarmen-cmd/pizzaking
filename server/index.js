@@ -680,6 +680,70 @@ const handleNewsletterSubscribe = async (req, res) => {
 app.post('/api/newsletter/subscribe', newsletterLimiter, checkHoneypot, handleNewsletterSubscribe);
 app.post('/api/subscribe-newsletter', newsletterLimiter, checkHoneypot, handleNewsletterSubscribe);
 
+// --- WEEKLY AUTOMATIC NEWSLETTER CRON (Fridays 11:00) ---
+app.get('/api/cron/weekly-newsletter', async (req, res) => {
+  try {
+    const subscribers = prisma?.newsletterSubscriber
+      ? await prisma.newsletterSubscriber.findMany()
+      : [];
+
+    if (!subscribers || subscribers.length === 0) {
+      return res.json({ success: true, sent: 0, message: 'No subscribers yet' });
+    }
+
+    const offers = prisma?.offer ? await prisma.offer.findMany({ take: 3 }) : [];
+    const offersHtml = offers.length > 0
+      ? offers.map(o => `
+          <div style="background: #1a1b1a; border: 1px solid rgba(207,166,112,0.35); border-radius: 10px; padding: 15px; margin-bottom: 12px; text-align: left;">
+            <strong style="color: #cfa670; font-size: 17px;">🍕 ${o.title}</strong>
+            <p style="color: #dddddd; margin: 6px 0; font-size: 14px;">${o.description || ''}</p>
+            <strong style="color: #22c55e; font-size: 16px;">${o.price}</strong>
+          </div>
+        `).join('')
+      : `
+          <div style="background: #1a1b1a; border: 1px solid rgba(207,166,112,0.35); border-radius: 10px; padding: 18px; margin-bottom: 15px; text-align: center;">
+            <strong style="color: #cfa670; font-size: 18px;">🍕 Dein Wochenend-Hunger wartet!</strong>
+            <p style="color: #dddddd; margin: 8px 0 0; font-size: 14px;">Frisch aus dem Steinofen – entdecke jetzt unsere beliebtesten Pizzen, saftigen Burger & Döner-Spezialitäten!</p>
+          </div>
+        `;
+
+    let sentCount = 0;
+    for (const sub of subscribers) {
+      if (!sub.email) continue;
+      await transporter.sendMail({
+        from: `"Pizza King Schleswig" <${process.env.SMTP_USER}>`,
+        to: sub.email,
+        subject: '🍕 Wochenend-Special bei Pizza King Schleswig – Jetzt frisch bestellen!',
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 30px 20px; background: #0a0b0a; color: #ffffff; text-align: center;">
+            <div style="max-width: 560px; margin: 0 auto; background: #121312; border: 1px solid #cfa670; border-radius: 14px; padding: 28px;">
+              <h2 style="color: #cfa670; margin-top: 0; letter-spacing: 1px;">PIZZA KING WOCHEN-ANGEBOT</h2>
+              <p style="color: #cccccc; font-size: 15px; line-height: 1.5;">
+                Hallo! Das Wochenende steht vor der Tür – gönn dir heute etwas richtig Leckeres direkt heiß geliefert!
+              </p>
+              ${offersHtml}
+              <div style="margin-top: 24px;">
+                <a href="https://www.pizzaking-schleswig.com" style="display: inline-block; background: #cfa670; color: #000000; font-weight: bold; text-decoration: none; padding: 14px 28px; border-radius: 8px; font-size: 16px;">
+                  Jetzt online bestellen ➔
+                </a>
+              </div>
+              <p style="color: #666666; font-size: 12px; margin-top: 28px;">
+                Pizza King Schleswig • Domziegelhof 12-14, 24837 Schleswig
+              </p>
+            </div>
+          </div>
+        `
+      }).catch(err => console.warn('Weekly mail error for', sub.email, err.message));
+      sentCount++;
+    }
+
+    res.json({ success: true, sent: sentCount });
+  } catch (error) {
+    console.error('Weekly newsletter cron error:', error);
+    res.status(500).json({ error: 'Cron failed' });
+  }
+});
+
 app.post('/api/discount/validate', async (req, res) => {
   try {
     const { code } = req.body;
