@@ -347,6 +347,25 @@ export async function validateRealAddressWithOSM(street, plz, city) {
       }
     }
 
+    // Fallback search 3: Photon Komoot API (handles spelling variants like Jübeck vs Jübek)
+    const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(`${streetOnly} ${cleanPlz} ${cleanCity}`)}&limit=5`;
+    const photonRes = await fetch(photonUrl);
+    if (photonRes.ok) {
+      const photonData = await photonRes.json();
+      const features = photonData?.features || [];
+      const photonMatch = features.some(f => {
+        const p = f.properties || {};
+        const pName = normalizeStr(p.name || p.street || '');
+        const pZip = (p.postcode || '').trim();
+        const roadMatches = pName && (pName.includes(streetLower) || streetLower.includes(pName));
+        const zipMatches = !pZip || pZip === cleanPlz;
+        return roadMatches && zipMatches;
+      });
+      if (photonMatch) {
+        return { isValid: true };
+      }
+    }
+
     // If street was not found anywhere in that zip/town
     return {
       isValid: false,
