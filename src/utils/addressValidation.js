@@ -303,14 +303,17 @@ export async function validateRealAddressWithOSM(street, plz, city) {
     }
 
     const data = await response.json();
-    const streetLower = (streetOnly || cleanStreet).toLowerCase();
+    const normalizeStr = (s) => (s || '').toLowerCase().replace(/ß/g, 'ss').replace(/straße/g, 'strasse').replace(/str\./g, 'strasse').trim();
+    const streetLower = normalizeStr(streetOnly || cleanStreet);
+    const cityLower = normalizeStr(cleanCity);
 
     const matchesRoadAndZip = (list) => Array.isArray(list) && list.some(item => {
-      const road = (item.address?.road || item.address?.pedestrian || item.address?.footway || '').toLowerCase();
+      const road = normalizeStr(item.address?.road || item.address?.pedestrian || item.address?.footway || item.name || '');
+      const display = normalizeStr(item.display_name || '');
       const zip = (item.address?.postcode || '').trim();
-      const roadMatches = road && (road.includes(streetLower) || streetLower.includes(road));
-      const zipMatches = !zip || zip === cleanPlz;
-      return roadMatches && zipMatches;
+      const roadMatches = (road && (road.includes(streetLower) || streetLower.includes(road))) || (display && display.includes(streetLower));
+      const areaMatches = (zip && zip === cleanPlz) || (display && (display.includes(cleanPlz) || display.includes(cityLower)));
+      return roadMatches && areaMatches;
     });
 
     if (matchesRoadAndZip(data)) {
