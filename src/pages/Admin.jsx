@@ -1629,22 +1629,32 @@ export default function Admin() {
               </div>
 
               {/* Total Revenue Summary */}
-              <div style={{ background: 'rgba(207,166,112,0.1)', border: '1px solid rgba(207,166,112,0.3)', borderRadius: '14px', padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                {selectedOrderDetails.discount && (
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem', color: '#22c55e', fontWeight: 'bold' }}>
-                    <span>Rabattcode eingelöst:</span>
-                    <span>{selectedOrderDetails.discount} (-10%)</span>
+              {(() => {
+                const itemsSum = (selectedOrderDetails.items || []).reduce((sum, it) => {
+                  if (typeof it === 'object' && it.price) return sum + Number(it.price) * (it.quantity || 1);
+                  return sum;
+                }, 0);
+                const diff = itemsSum - (selectedOrderDetails.total || 0);
+                const hasDiscount = Boolean(selectedOrderDetails.discount) || diff > 0.10;
+                return (
+                  <div style={{ background: 'rgba(207,166,112,0.1)', border: '1px solid rgba(207,166,112,0.3)', borderRadius: '14px', padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    {hasDiscount && (
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.85rem', color: '#22c55e', fontWeight: 'bold' }}>
+                        <span>Rabatt eingelöst ({selectedOrderDetails.discount || '10% Code'}):</span>
+                        <span>-{diff > 0.10 ? `${diff.toFixed(2).replace('.', ',')} €` : '10%'}</span>
+                      </div>
+                    )}
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <span style={{ fontFamily: 'Cinzel, serif', color: '#cfa670', fontSize: '1.1rem', letterSpacing: '1px' }}>
+                        GESAMTBETRAG
+                      </span>
+                      <span style={{ color: '#ffffff', fontSize: '1.4rem', fontWeight: 'bold' }}>
+                        {(selectedOrderDetails.total || 0).toFixed(2).replace('.', ',')} €
+                      </span>
+                    </div>
                   </div>
-                )}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontFamily: 'Cinzel, serif', color: '#cfa670', fontSize: '1.1rem', letterSpacing: '1px' }}>
-                    GESAMTBETRAG
-                  </span>
-                  <span style={{ color: '#ffffff', fontSize: '1.4rem', fontWeight: 'bold' }}>
-                    {(selectedOrderDetails.total || 0).toFixed(2).replace('.', ',')} €
-                  </span>
-                </div>
-              </div>
+                );
+              })()}
             </div>
 
             {/* Footer Buttons */}
