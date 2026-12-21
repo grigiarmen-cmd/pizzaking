@@ -569,7 +569,23 @@ const handleNewsletterSubscribe = async (req, res) => {
     // Check 1: In-memory map
     let existingEntry = subscribedEmailsMap.get(normalizedEmail);
 
-    // Check 2: Database check
+    // Check 2: Database check - only 1 registration per email allowed
+    if (prisma && prisma.newsletterSubscriber) {
+      try {
+        const existingSub = await prisma.newsletterSubscriber.findFirst({
+          where: { email: { equals: normalizedEmail, mode: 'insensitive' } }
+        });
+        if (existingSub) {
+          return res.status(400).json({
+            success: false,
+            error: 'Diese E-Mail ist bereits für den Newsletter registriert!'
+          });
+        }
+      } catch (dbSubErr) {
+        console.warn('Prisma subscriber check failed:', dbSubErr.message);
+      }
+    }
+
     if (prisma && prisma.discountCode) {
       try {
         const existing = await prisma.discountCode.findFirst({
@@ -577,17 +593,10 @@ const handleNewsletterSubscribe = async (req, res) => {
           orderBy: { createdAt: 'desc' }
         });
         if (existing) {
-          const threeMonthsAgo = new Date();
-          threeMonthsAgo.setMonth(threeMonthsAgo.getMonth() - 3);
-
-          if (existing.createdAt > threeMonthsAgo) {
-            return res.json({ 
-              success: true, 
-              code: existing.code, 
-              alreadySubscribed: true, 
-              message: 'Du hast deinen Newsletter-Gutschein in den letzten 3 Monaten bereits erhalten!' 
-            });
-          }
+          return res.status(400).json({
+            success: false,
+            error: 'Diese E-Mail ist bereits für den Newsletter registriert!'
+          });
         }
       } catch (dbFindErr) {
         console.warn('Prisma check failed for newsletter code:', dbFindErr.message);
@@ -595,11 +604,9 @@ const handleNewsletterSubscribe = async (req, res) => {
     }
 
     if (existingEntry) {
-      return res.json({ 
-        success: true, 
-        code: typeof existingEntry === 'string' ? existingEntry : existingEntry.code, 
-        alreadySubscribed: true, 
-        message: 'Du hast deinen Gutschein bereits erhalten!' 
+      return res.status(400).json({
+        success: false,
+        error: 'Diese E-Mail ist bereits für den Newsletter registriert!'
       });
     }
 
