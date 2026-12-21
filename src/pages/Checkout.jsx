@@ -90,15 +90,16 @@ export default function Checkout() {
 
     // 3. Main meal requirement: Must contain at least 1 food/meal item (not only sauces, dips, drinks, or cigarettes)
     const hasMainMeal = cartItems.some(item => {
-      const name = (item.name || '').toLowerCase();
-      // If it has dish modifiers (+, Beilagen:, Saucen:, Extra:, cm), it's definitely a main meal
-      if (name.includes('beilagen:') || name.includes('saucen:') || name.includes('+') || name.includes('cm)')) {
+      const fullName = (item.name || '').toLowerCase();
+      const baseName = fullName.split('|')[0].split('+')[0].trim();
+      // If it's an Aktion, Pizza, or has dish modifiers, it's definitely a main meal
+      if (baseName.includes('aktion') || baseName.includes('pizza') || fullName.includes('beilagen:') || fullName.includes('saucen:') || fullName.includes('+') || fullName.includes('cm)')) {
         return true;
       }
       // Exclude standalone sauces, dips, drinks, cigarettes
-      const isSauceOrDip = name.includes('ketchup') || name.includes('mayo') || name.includes('sauce') || name.includes('dip') || name.includes('tzatziki') || name.includes('remoulade');
-      const isDrink = name.includes('cola') || name.includes('sprite') || name.includes('fanta') || name.includes('mezzo') || name.includes('red bull') || name.includes('pilsener') || name.includes('radler') || name.includes('bier') || name.includes('wodka') || name.includes('whiskey') || name.includes('chivas') || name.includes('jameson') || name.includes('jack daniel') || name.includes('oldesloer') || name.includes('limo');
-      const isCigarette = name.includes('stück') && (name.includes('lucky') || name.includes('camel') || name.includes('west') || name.includes('gauloises') || name.includes('marlboro') || name.includes('john player') || name.includes('pall mall') || name.includes('l&m') || name.includes('winston'));
+      const isSauceOrDip = baseName.includes('ketchup') || baseName.includes('mayo') || baseName.includes('sauce') || baseName.includes('dip') || baseName.includes('tzatziki') || baseName.includes('remoulade');
+      const isDrink = baseName.includes('cola') || baseName.includes('sprite') || baseName.includes('fanta') || baseName.includes('mezzo') || baseName.includes('red bull') || baseName.includes('pilsener') || baseName.includes('radler') || baseName.includes('bier') || baseName.includes('wodka') || baseName.includes('whiskey') || baseName.includes('chivas') || baseName.includes('jameson') || baseName.includes('jack daniel') || baseName.includes('oldesloer') || baseName.includes('limo');
+      const isCigarette = baseName.includes('stück') && (baseName.includes('lucky') || baseName.includes('camel') || baseName.includes('west') || baseName.includes('gauloises') || baseName.includes('marlboro') || baseName.includes('john player') || baseName.includes('pall mall') || baseName.includes('l&m') || baseName.includes('winston'));
       
       return !(isSauceOrDip || isDrink || isCigarette);
     });
