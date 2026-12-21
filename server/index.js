@@ -387,6 +387,12 @@ const buildWinOrderXml = (order) => {
       const list = belagMatch[2].split(',').map(s => s.trim()).filter(Boolean);
       list.forEach(z => subParts.push(`+ ${z}`));
     }
+    const noteMatch = rawName.match(/Anmerkung:\s*([^|+]+)/i);
+    if (noteMatch) {
+      subParts.push(`Anmerkung: ${noteMatch[1].trim()}`);
+    } else if (item.note || item.comment) {
+      subParts.push(`Anmerkung: ${String(item.note || item.comment).trim()}`);
+    }
 
     const subArticlesXml = subParts.length > 0
       ? `\n          <SubArticleList>${subParts.map(sp => `
@@ -447,7 +453,7 @@ const buildWinOrderXml = (order) => {
         <PaymentType>${escapeXml(order?.payment || 'Barzahlung')}</PaymentType>
         <DeliverType>${deliverType}</DeliverType>
         <DiscountValue>${discountVal}</DiscountValue>
-        <Comment>Lieferzeit: ${escapeXml(order?.deliveryTime || 'Schnellstmöglich')}${itemNotes ? ` | Anmerkungen: ${escapeXml(itemNotes)}` : ''}</Comment>
+        <Comment>Lieferzeit: ${escapeXml(order?.deliveryTime || 'Schnellstmöglich')}</Comment>
         <Total>${total}</Total>
       </AddInfo>
       <ArticleList>${articlesXml}
