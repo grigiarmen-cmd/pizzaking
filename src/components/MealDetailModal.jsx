@@ -417,10 +417,16 @@ export default function MealDetailModal({ isOpen, onClose, product, addToCart })
     }
 
     if (selectedAktionPizzas.length > 0) {
-      itemName += ` - Pizzen: ${selectedAktionPizzas.map(p => p.name).join(', ')}`;
+      itemName += ` - Pizzen: ${selectedAktionPizzas.map(p => {
+        const num = p.id ? String(p.id).replace(/^0+/, '') : '';
+        return num ? `[${num}] ${p.name}` : p.name;
+      }).join(', ')}`;
     }
     if (selectedAktionEis.length > 0) {
-      itemName += ` - Eis: ${selectedAktionEis.map(e => e.name).join(', ')}`;
+      itemName += ` - Eis: ${selectedAktionEis.map(e => {
+        const num = e.id ? String(e.id).replace(/^0+/, '') : '';
+        return num ? `[${num}] ${e.name}` : e.name;
+      }).join(', ')}`;
     }
 
     if (selectedAktionBurgers.length > 0) {
