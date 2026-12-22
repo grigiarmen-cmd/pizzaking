@@ -67,7 +67,7 @@ const buildWinOrderXml = (order) => {
         subParts.push(`+ ${cleanPart}`);
       }
     });
-    const belagMatch = rawName.match(/\s+-\s+(Belag|Beläge|Beilagen|Saucen):\s*([^+|]+)/i);
+    const belagMatch = rawName.match(/\s+-\s+(Belag|Beläge|Beilagen|Saucen|Pizzen|Burger|Eis):\s*([^+|]+)/i);
     if (belagMatch) {
       const list = belagMatch[2].split(',').map(s => s.trim()).filter(Boolean);
       list.forEach(z => subParts.push(`+ ${z}`));

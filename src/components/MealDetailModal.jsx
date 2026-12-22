@@ -351,13 +351,13 @@ export default function MealDetailModal({ isOpen, onClose, product, addToCart })
   };
 
   const toggleAktionPizza = (item) => {
-    if (selectedAktionPizzas.some(p => p.id === item.id)) {
-      setSelectedAktionPizzas(selectedAktionPizzas.filter(p => p.id !== item.id));
-    } else {
-      if (selectedAktionPizzas.length < maxPizzas) {
-        setSelectedAktionPizzas([...selectedAktionPizzas, item]);
-      }
+    if (selectedAktionPizzas.length < maxPizzas) {
+      setSelectedAktionPizzas([...selectedAktionPizzas, { ...item, instanceId: Date.now() + Math.random() }]);
     }
+  };
+
+  const removeAktionPizza = (instanceId) => {
+    setSelectedAktionPizzas(selectedAktionPizzas.filter(p => p.instanceId !== instanceId));
   };
 
   const toggleAktionEis = (item) => {
@@ -600,8 +600,8 @@ export default function MealDetailModal({ isOpen, onClose, product, addToCart })
               <div style={{ marginBottom: '20px' }}>
                 <div className="q-modal-section-title" style={{ color: '#cfa670' }}>✅ {maxPizzas} PIZZEN GEWÄHLT</div>
                 <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
-                  {selectedAktionPizzas.map(p => (
-                    <div key={p.id} onClick={() => toggleAktionPizza(p)} style={{ background: 'rgba(207, 166, 112, 0.2)', border: '1px solid #cfa670', borderRadius: '12px', padding: '10px', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
+                  {selectedAktionPizzas.map((p, idx) => (
+                    <div key={p.instanceId || `${p.id}-${idx}`} onClick={() => removeAktionPizza(p.instanceId)} style={{ background: 'rgba(207, 166, 112, 0.2)', border: '1px solid #cfa670', borderRadius: '12px', padding: '10px', display: 'flex', alignItems: 'center', gap: '10px', cursor: 'pointer' }}>
                        <img src={p.image} alt={p.name} loading="lazy" style={{ width: 24, height: 24, objectFit: 'cover', borderRadius: '50%' }} />
                        <span style={{ fontSize: '0.8rem', color: '#fff' }}>{p.name}</span>
                        <X size={14} color="#cfa670" />
