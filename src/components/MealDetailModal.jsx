@@ -62,6 +62,13 @@ const SIDE_DISHES = [
   { id: 'sd5', name: 'Bratkartoffeln', price: 4.50, image: '/potato_wedge.png' }
 ];
 
+const SCHNITZEL_SAUCES = [
+  { id: '144', name: 'Rahmsauce', price: 4.50 },
+  { id: '144A', name: 'Jägersauce', price: 4.50 },
+  { id: '144B', name: 'Sahnesauce', price: 4.50 },
+  { id: '144C', name: 'Champignonsauce', price: 4.50 },
+];
+
 const SAUCES = [
   { id: 'sc1', name: 'Ketchup', price: 0.50, image: '/Portion_Ketchup_2K_202609082103.jpeg' },
   { id: 'sc2', name: 'Mayonnaise', price: 0.50, image: '/Portion_Mayo_2K_202609082103.jpeg' },
@@ -975,7 +982,7 @@ export default function MealDetailModal({ isOpen, onClose, product, addToCart })
               <div>
                 <div className="q-modal-section-title">🥣 SAUCEN NACH WAHL {(isFladenbrot || isCroque || isSnack) ? '(1 GRATIS, DANN AUFPREIS)' : '(MIT AUFPREIS)'}</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(165px, 1fr))', gap: '10px', marginBottom: '20px' }}>
-                  {SAUCES.map(item => {
+                  {(isSchnitzel ? SCHNITZEL_SAUCES : SAUCES).map(item => {
                     const isSelected = selectedSauces.some(s => s.id === item.id);
                     const isFirstFree = hasFreeFirstSauce && selectedSauces.length > 0 && selectedSauces[0].id === item.id;
                     const priceLabel = isFirstFree ? 'Gratis' : `+${item.price.toFixed(2).replace('.', ',')} €`;
