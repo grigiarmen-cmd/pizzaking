@@ -1870,7 +1870,40 @@ export const menuData = [
           "en": "cream sauce",
           "ru": "сливочный соус"
         },
-        "price": "2,40 €",
+        "price": "4,50 €",
+        "image": "/Fladenbrot_with_garlic_sauce_2K_202608121900.jpeg"
+      },
+      {
+        "id": "144A",
+        "name": "Portion Jägersauce",
+        "desc": {
+          "de": "würzige Jägersauce",
+          "en": "hunter sauce",
+          "ru": "охотничий соус"
+        },
+        "price": "4,50 €",
+        "image": "/Fladenbrot_with_garlic_sauce_2K_202608121900.jpeg"
+      },
+      {
+        "id": "144B",
+        "name": "Portion Sahnesauce",
+        "desc": {
+          "de": "feine Sahnesauce",
+          "en": "cream sauce",
+          "ru": "сливочный соус"
+        },
+        "price": "4,50 €",
+        "image": "/Fladenbrot_with_garlic_sauce_2K_202608121900.jpeg"
+      },
+      {
+        "id": "144C",
+        "name": "Portion Champignonsauce",
+        "desc": {
+          "de": "frische Champignonsauce",
+          "en": "mushroom sauce",
+          "ru": "грибной соус"
+        },
+        "price": "4,50 €",
         "image": "/Fladenbrot_with_garlic_sauce_2K_202608121900.jpeg"
       }
     ]
