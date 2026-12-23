@@ -129,10 +129,7 @@ export default function Footer() {
           <p>&copy; {new Date().getFullYear()} Pizza King Schleswig. {t.rights}</p>
           <p style={{ fontSize: '0.8rem', color: 'var(--color-text-muted)', marginTop: '5px' }}>Änderungen und Irrtümer vorbehalten.</p>
           <p style={{ fontSize: '0.75rem', color: 'var(--color-text-muted)', marginTop: '4px', opacity: 0.8 }}>* Hinweis: Produktabbildungen von Gerichten sind KI-generiert und dienen als Serviervorschlag.</p>
-          <a
-            href="https://astrodesign.vercel.app/#/"
-            target="_blank"
-            rel="noopener noreferrer"
+          <div
             style={{
               display: 'inline-flex',
               alignItems: 'center',
@@ -140,17 +137,15 @@ export default function Footer() {
               marginTop: '14px',
               fontSize: '0.98rem',
               color: 'var(--color-text-muted)',
-              textDecoration: 'none',
               padding: '6px 14px',
               borderRadius: '999px',
               border: '1px solid rgba(207, 166, 112, 0.2)',
-              background: 'rgba(207, 166, 112, 0.05)',
-              transition: 'all 0.2s ease'
+              background: 'rgba(207, 166, 112, 0.05)'
             }}
           >
             <img src="/images/astrodesign-icon.png" alt="Astrodesign" style={{ width: '32px', height: '32px', borderRadius: '50%', objectFit: 'cover', border: '1px solid rgba(207, 166, 112, 0.5)' }} />
             <span>Designed by <strong style={{ color: '#cfa670' }}>Astrodesign</strong></span>
-          </a>
+          </div>
         </div>
       </div>
     </footer>
