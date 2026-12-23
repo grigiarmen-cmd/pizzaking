@@ -432,6 +432,9 @@ const buildWinOrderXml = (order) => {
   const discountVal = itemsSum > totalNum + 0.01 ? (itemsSum - totalNum).toFixed(2) : '0.00';
   const deliverType = rawAddr.toLowerCase().includes('abholung') ? 'Abholung' : 'Lieferung';
 
+  const rawPayment = order?.payment || 'Barzahlung';
+  const winOrderPayment = rawPayment.toLowerCase().includes('bar') ? 'Barzahlung' : rawPayment;
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <WinOrder>
   <OrderList>
@@ -450,7 +453,7 @@ const buildWinOrderXml = (order) => {
         </DeliveryAddress>
       </Customer>
       <AddInfo>
-        <PaymentType>${escapeXml(order?.payment || 'Barzahlung')}</PaymentType>
+        <PaymentType>${escapeXml(winOrderPayment)}</PaymentType>
         <DeliverType>${deliverType}</DeliverType>
         <DiscountValue>${discountVal}</DiscountValue>
         <Comment>Lieferzeit: ${escapeXml(order?.deliveryTime || 'Schnellstmöglich')}</Comment>
