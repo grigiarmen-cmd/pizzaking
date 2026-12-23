@@ -56,6 +56,9 @@ const buildWinOrderXml = (order) => {
 
     // Extract extras / toppings / beläge into <SubArticleList> so WinOrder attaches them directly to this article
     const subParts = [];
+    if (/menü/i.test(rawName)) {
+      subParts.push('+ Menü (inkl. Pommes & Getränk)');
+    }
     const plusParts = rawName.split(/\s*\+\s*/).slice(1);
     plusParts.forEach(part => {
       const cleanPart = part.split('|')[0].trim();

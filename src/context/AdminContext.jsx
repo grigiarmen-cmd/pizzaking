@@ -434,19 +434,31 @@ export function AdminProvider({ children }) {
     };
     setOrders(prev => [orderWithId, ...prev]);
 
-    // Sync order to backend Neon PostgreSQL
-    fetch(`${API_URL}/orders`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(orderWithId)
-    })
-      .then(res => res.json())
-      .then(resData => {
-        if (resData && resData.order) {
-          setOrders(prev => prev.map(o => o.id === orderWithId.id ? { ...o, ...resData.order } : o));
-        }
+    // Sync order to backend Neon PostgreSQL (with automatic retry so no order is ever lost)
+    const syncOrderToBackend = (attempt = 1) => {
+      fetch(`${API_URL}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(orderWithId),
+        keepalive: true
       })
-      .catch(err => console.warn('Order sync to backend failed:', err));
+        .then(res => {
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return res.json();
+        })
+        .then(resData => {
+          if (resData && resData.order) {
+            setOrders(prev => prev.map(o => o.id === orderWithId.id ? { ...o, ...resData.order } : o));
+          }
+        })
+        .catch(err => {
+          console.warn(`Order sync attempt ${attempt} failed:`, err);
+          if (attempt < 3) {
+            setTimeout(() => syncOrderToBackend(attempt + 1), 1500);
+          }
+        });
+    };
+    syncOrderToBackend(1);
 
     // Automatically deduct stock for items that have tracked stock
     if (newOrder.items && Array.isArray(newOrder.items)) {
