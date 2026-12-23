@@ -13,12 +13,13 @@ export function CartProvider({ children }) {
   // Load from local storage if needed, but keeping it simple for now
   
   const addToCart = (item) => {
-    // Bestellstopp ab 21:45 Uhr bis morgens 11:00 Uhr
+    // Bestellstopp am 24.12. (nur telefonisch) oder ab 21:45 Uhr bis morgens 11:00 Uhr
     const now = new Date();
     const hours = now.getHours();
     const minutes = now.getMinutes();
+    const isChristmasEve = now.getMonth() === 11 && now.getDate() === 24;
     
-    const isClosed = (hours === 21 && minutes >= 45) || hours >= 22 || hours < 11;
+    const isClosed = isChristmasEve || (hours === 21 && minutes >= 45) || hours >= 22 || hours < 11;
     if (isClosed) {
       setIsClosedOverlayVisible(true);
       return;
