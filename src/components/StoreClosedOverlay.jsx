@@ -7,7 +7,8 @@ export default function StoreClosedOverlay({ isVisible, onClose }) {
   if (!isVisible) return null;
 
   const now = new Date();
-  const isChristmasEve = now.getMonth() === 11 && now.getDate() === 24;
+  const isHolidayPhoneOnly = now.getMonth() === 11 && (now.getDate() === 24 || now.getDate() === 31);
+  const holidayDateLabel = now.getDate() === 31 ? '31.12.' : '24.12.';
 
   return (
     <AnimatePresence>
@@ -31,15 +32,15 @@ export default function StoreClosedOverlay({ isVisible, onClose }) {
           <div className="store-closed-content">
             <Clock size={32} color="#cfa670" style={{ marginBottom: '15px' }} />
             <h2 className="store-closed-title">
-              {isChristmasEve ? 'NUR TELEFONISCHE BESTELLUNG' : 'UNSERE ÖFEN RUHEN'}
+              {isHolidayPhoneOnly ? 'NUR TELEFONISCHE BESTELLUNG' : 'UNSERE ÖFEN RUHEN'}
             </h2>
             <div className="store-closed-divider"></div>
             <p className="store-closed-text">
-              {isChristmasEve
-                ? 'Am 24.12. bitten wir Sie, Ihre Bestellung ausschließlich telefonisch aufzugeben:'
+              {isHolidayPhoneOnly
+                ? `Am ${holidayDateLabel} sind ausschließlich Pizzen und nur telefonisch bestellbar. Bitte rufen Sie uns direkt an:`
                 : 'Pizza King hat aktuell geschlossen. Die Öfen glühen morgen ab 11:00 Uhr wieder für dich, um frische Pizzen zu backen.'}
             </p>
-            {isChristmasEve && (
+            {isHolidayPhoneOnly && (
               <a
                 href="tel:04621999460"
                 style={{
