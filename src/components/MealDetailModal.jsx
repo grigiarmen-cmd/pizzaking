@@ -980,7 +980,7 @@ export default function MealDetailModal({ isOpen, onClose, product, addToCart })
             {/* Sauces */}
             {(isSnack || isSchnitzel || isPizzabroetchen || isFladenbrot || isCroque) && (
               <div>
-                <div className="q-modal-section-title">🥣 SAUCEN NACH WAHL {(isFladenbrot || isCroque || isSnack) ? '(1 GRATIS, DANN AUFPREIS)' : '(MIT AUFPREIS)'}</div>
+                <div className="q-modal-section-title">🥣 EXTRA SAUCEN NACH WAHL {(isFladenbrot || isCroque || isSnack) ? '(1 GRATIS, DANN AUFPREIS)' : '(MIT AUFPREIS)'}</div>
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(165px, 1fr))', gap: '10px', marginBottom: '20px' }}>
                   {(isSchnitzel ? SCHNITZEL_SAUCES : SAUCES).map(item => {
                     const isSelected = selectedSauces.some(s => s.id === item.id);
