@@ -68,6 +68,14 @@ export default function Checkout() {
 
   // Helper to check minimum order requirements
   const checkMinOrderRequirements = () => {
+    const now = new Date();
+    if (now.getMonth() === 11 && (now.getDate() === 24 || now.getDate() === 31)) {
+      return {
+        isValid: false,
+        message: `Am ${now.getDate()}.12. sind ausschließlich Pizzen und nur telefonisch unter 04621 / 999 460 bestellbar.`
+      };
+    }
+
     // 1. Overall minimum order total (10.00 € minimum for any order)
     if (finalTotal < 10.00) {
       return {

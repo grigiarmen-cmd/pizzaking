@@ -8,7 +8,10 @@ export function useCart() {
 
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState([]);
-  const [isClosedOverlayVisible, setIsClosedOverlayVisible] = useState(false);
+  const [isClosedOverlayVisible, setIsClosedOverlayVisible] = useState(() => {
+    const now = new Date();
+    return now.getMonth() === 11 && (now.getDate() === 24 || now.getDate() === 31);
+  });
 
   // Load from local storage if needed, but keeping it simple for now
   
