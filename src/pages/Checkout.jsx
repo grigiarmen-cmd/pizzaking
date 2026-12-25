@@ -168,7 +168,20 @@ export default function Checkout() {
   };
 
   if (cartItems.length === 0 && step !== 4) {
+    if (!isStoreOpen) {
     return (
+      <div className="container" style={{ padding: '120px 20px', textAlign: 'center', minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ background: 'rgba(231, 76, 60, 0.12)', border: '1px solid #e74c3c', borderRadius: '16px', padding: '40px 30px', maxWidth: '520px', color: '#fff' }}>
+          <h2 style={{ color: '#ff8a80', fontFamily: 'Cinzel, serif', marginBottom: '14px' }}>Restaurant geschlossen</h2>
+          <p style={{ color: '#ddd', fontSize: '1.05rem', lineHeight: 1.6, margin: 0 }}>
+            Unser Restaurant hat gerade geschlossen. Leider können Sie aktuell nichts mehr bestellen (ab morgen 11:00 Uhr wieder geöffnet).
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  return (
       <div className="page-container container animate-fade-in" style={{ padding: '140px 20px 60px', textAlign: 'center' }}>
         <div className="glass-panel" style={{ maxWidth: '600px', margin: '0 auto', padding: '50px 30px' }}>
           <h1 className="text-gradient" style={{ marginBottom: '15px', fontSize: '2rem' }}>Ihr Warenkorb ist leer</h1>
@@ -178,6 +191,19 @@ export default function Checkout() {
           <a href="/menu" className="btn btn-primary" style={{ display: 'inline-flex', alignItems: 'center', gap: '8px', textDecoration: 'none' }}>
             Zur Speisekarte <ArrowRight size={20} />
           </a>
+        </div>
+      </div>
+    );
+  }
+
+  if (!isStoreOpen) {
+    return (
+      <div className="container" style={{ padding: '120px 20px', textAlign: 'center', minHeight: '60vh', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ background: 'rgba(231, 76, 60, 0.12)', border: '1px solid #e74c3c', borderRadius: '16px', padding: '40px 30px', maxWidth: '520px', color: '#fff' }}>
+          <h2 style={{ color: '#ff8a80', fontFamily: 'Cinzel, serif', marginBottom: '14px' }}>Restaurant geschlossen</h2>
+          <p style={{ color: '#ddd', fontSize: '1.05rem', lineHeight: 1.6, margin: 0 }}>
+            Unser Restaurant hat gerade geschlossen. Leider können Sie aktuell nichts mehr bestellen (ab morgen 11:00 Uhr wieder geöffnet).
+          </p>
         </div>
       </div>
     );
