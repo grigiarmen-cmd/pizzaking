@@ -109,6 +109,7 @@ export default function Admin() {
 
   // Edit Menu Item Modal State
   const [editingItem, setEditingItem] = useState(null);
+  const [editArticleNo, setEditArticleNo] = useState('');
   const [editPrice, setEditPrice] = useState('');
   const [editName, setEditName] = useState('');
   const [editDesc, setEditDesc] = useState('');
@@ -200,6 +201,7 @@ export default function Admin() {
     e.preventDefault();
     if (!editingItem) return;
     updateMenuItem(editingItem.id, {
+      articleNo: editArticleNo.trim(),
       name: editName,
       price: editPrice.includes('€') ? editPrice : `${editPrice} €`,
       desc: editDesc,
@@ -1097,7 +1099,13 @@ export default function Admin() {
             ) : [];
 
             const filteredMenuItems = allMenuItems
-              .filter(item => safeText(item?.name).toLowerCase().includes(String(searchQuery || '').toLowerCase()))
+              .filter(item => {
+                const q = String(searchQuery || '').toLowerCase().trim();
+                if (!q) return true;
+                return safeText(item?.name).toLowerCase().includes(q)
+                  || String(item?.id || '').toLowerCase().includes(q)
+                  || String(item?.articleNo || '').toLowerCase().includes(q);
+              })
               .slice(0, 50);
 
             const isAllSelected = filteredMenuItems.length > 0 && selectedItemIds.length === filteredMenuItems.length;
