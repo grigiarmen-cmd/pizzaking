@@ -11,7 +11,8 @@ import { sendNewsletterEmail } from '../services/emailService';
 import './Home.css';
 
 export default function Home() {
-  const { offers, language, addNewsletterSubscriber } = useAdmin();
+  const { offers, language, addNewsletterSubscriber, menu: contextMenu } = useAdmin();
+  const activeMenuData = contextMenu && contextMenu.length > 0 ? contextMenu : menuData;
   const { addToCart } = useCart();
   const t = getTranslation(language);
   const [email, setEmail] = useState('');
