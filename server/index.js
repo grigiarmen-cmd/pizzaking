@@ -871,12 +871,47 @@ app.post('/api/menu/item', authenticateAdmin, async (req, res) => {
 app.put('/api/menu/item/:id', authenticateAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const updateData = req.body;
-    const updatedItem = await prisma.menuItem.update({
-      where: { id },
-      data: updateData
+    const { articleNo, name, price, desc, description, image, isTopSeller, bestseller, category } = req.body;
+    const validData = {};
+    if (name !== undefined) validData.name = name;
+    if (price !== undefined) validData.price = price;
+    if (desc !== undefined || description !== undefined) {
+      const d = desc !== undefined ? desc : description;
+      validData.description = typeof d === 'object' ? (d.de || '') : (d || '');
+    }
+    if (image !== undefined) validData.image = image;
+    if (isTopSeller !== undefined || bestseller !== undefined) {
+      validData.bestseller = Boolean(isTopSeller !== undefined ? isTopSeller : bestseller);
+    }
+    if (articleNo && String(articleNo).trim() !== '' && String(articleNo).trim() !== id) {
+      validData.id = String(articleNo).trim();
+    }
+
+    const existing = await prisma.menuItem.findUnique({ where: { id } });
+    if (existing) {
+      const updatedItem = await prisma.menuItem.update({
+        where: { id },
+        data: validData
+      });
+      return res.json(updatedItem);
+    }
+
+    let cat = await prisma.menuCategory.findFirst({ where: { title: category || 'Sonstiges' } });
+    if (!cat) {
+      cat = await prisma.menuCategory.create({ data: { title: category || 'Sonstiges', order: 99 } });
+    }
+    const createdItem = await prisma.menuItem.create({
+      data: {
+        id: validData.id || id,
+        name: validData.name || 'Gericht',
+        description: validData.description || '',
+        price: validData.price || '0,00 €',
+        image: validData.image || null,
+        bestseller: validData.bestseller || false,
+        categoryId: cat.id
+      }
     });
-    res.json(updatedItem);
+    res.json(createdItem);
   } catch (error) {
     console.error('Error updating menu item:', error);
     res.status(500).json({ error: 'Failed to update menu item' });
