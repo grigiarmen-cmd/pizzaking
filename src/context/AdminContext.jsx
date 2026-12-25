@@ -683,6 +683,29 @@ export function AdminProvider({ children }) {
     }
   };
 
+  const bulkDeleteMenuItems = async (itemIds) => {
+    if (!Array.isArray(itemIds) || itemIds.length === 0) return;
+    const idSet = new Set(itemIds.map(String));
+
+    setMenu(prevData => prevData.map(cat => ({
+      ...cat,
+      items: cat.items.filter(item => !idSet.has(String(item.id)))
+    })));
+
+    try {
+      await fetch(`${API_URL}/menu/bulk-delete`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${adminToken}`
+        },
+        body: JSON.stringify({ ids: itemIds.map(String) })
+      });
+    } catch (err) {
+      console.error("Fehler beim Bulk-Löschen der Menü-Artikel:", err);
+    }
+  };
+
   const deleteUser = async (email) => {
     if (!email) return;
     const clean = email.trim().toLowerCase();
@@ -804,7 +827,8 @@ export function AdminProvider({ children }) {
       menu,
       addMenuItem,
       updateMenuItem,
-      bulkUpdatePrices
+      bulkUpdatePrices,
+      bulkDeleteMenuItems
     }}>
       {children}
     </AdminContext.Provider>

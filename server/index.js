@@ -883,6 +883,22 @@ app.put('/api/menu/item/:id', authenticateAdmin, async (req, res) => {
   }
 });
 
+app.post('/api/menu/bulk-delete', authenticateAdmin, async (req, res) => {
+  try {
+    const { ids } = req.body;
+    if (!Array.isArray(ids) || ids.length === 0) {
+      return res.status(400).json({ error: 'No item IDs provided' });
+    }
+    const result = await prisma.menuItem.deleteMany({
+      where: { id: { in: ids.map(String) } }
+    });
+    res.json({ deletedCount: result.count });
+  } catch (error) {
+    console.error('Error bulk deleting menu items:', error);
+    res.status(500).json({ error: 'Failed to delete menu items' });
+  }
+});
+
 app.post('/api/menu/seed', authenticateAdmin, async (req, res) => {
   try {
     const { menu } = req.body; // Expecting the defaultMenuData array

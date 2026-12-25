@@ -61,6 +61,7 @@ export default function Admin() {
     menu, 
     addMenuItem,
     updateMenuItem,
+    bulkDeleteMenuItems,
     bulkUpdatePrices,
     allUsers,
     deleteUser,
@@ -1175,6 +1176,18 @@ export default function Admin() {
                         onClick={() => setShowBulkPriceModal(true)}
                       >
                         ⚡ Preis für alle {selectedItemIds.length} ändern
+                      </button>
+                      <button 
+                        className="admin-btn"
+                        style={{ background: '#e74c3c', color: '#fff', fontWeight: 'bold' }}
+                        onClick={async () => {
+                          if (window.confirm(`Möchtest du ${selectedItemIds.length} ausgewählte Gerichte wirklich dauerhaft löschen?`)) {
+                            await bulkDeleteMenuItems(selectedItemIds);
+                            setSelectedItemIds([]);
+                          }
+                        }}
+                      >
+                        🗑️ Ausgewählte löschen ({selectedItemIds.length})
                       </button>
                       <button 
                         className="admin-btn"
