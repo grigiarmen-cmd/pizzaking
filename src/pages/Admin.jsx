@@ -1106,6 +1106,15 @@ export default function Admin() {
                   || String(item?.id || '').toLowerCase().includes(q)
                   || String(item?.articleNo || '').toLowerCase().includes(q);
               })
+              .sort((a, b) => {
+                const q = String(searchQuery || '').toLowerCase().trim();
+                if (!q) return 0;
+                const aName = safeText(a?.name).toLowerCase();
+                const bName = safeText(b?.name).toLowerCase();
+                const aExact = aName.startsWith(q) || String(a?.id || '').toLowerCase() === q ? 0 : (aName.split(/\s+/).some(w => w.startsWith(q)) ? 1 : 2);
+                const bExact = bName.startsWith(q) || String(b?.id || '').toLowerCase() === q ? 0 : (bName.split(/\s+/).some(w => w.startsWith(q)) ? 1 : 2);
+                return aExact - bExact;
+              })
               .slice(0, 50);
 
             const isAllSelected = filteredMenuItems.length > 0 && selectedItemIds.length === filteredMenuItems.length;
