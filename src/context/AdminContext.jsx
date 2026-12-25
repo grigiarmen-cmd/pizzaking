@@ -101,7 +101,30 @@ export function AdminProvider({ children }) {
               badges: item.badges ? item.badges.split(',') : []
             }))
           }));
-          setMenu(formattedMenu);
+          if (formattedMenu.length < defaultMenuData.length) {
+            const merged = defaultMenuData.map(defCat => ({
+              ...defCat,
+              items: [...defCat.items]
+            }));
+            for (const dbCat of formattedMenu) {
+              let targetCat = merged.find(c => c.category.toLowerCase() === dbCat.category.toLowerCase());
+              if (!targetCat) {
+                targetCat = { category: dbCat.category, items: [] };
+                merged.push(targetCat);
+              }
+              for (const dbItem of dbCat.items) {
+                const idx = targetCat.items.findIndex(i => String(i.id) === String(dbItem.id));
+                if (idx >= 0) {
+                  targetCat.items[idx] = { ...targetCat.items[idx], ...dbItem };
+                } else {
+                  targetCat.items.push(dbItem);
+                }
+              }
+            }
+            setMenu(merged);
+          } else {
+            setMenu(formattedMenu);
+          }
         } else {
           seedMenu(defaultMenuData);
         }
