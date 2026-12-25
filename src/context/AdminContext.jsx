@@ -98,6 +98,7 @@ export function AdminProvider({ children }) {
             category: cat.title,
             items: cat.items.map(item => ({
               ...item,
+              desc: item.description !== undefined && item.description !== null ? item.description : item.desc,
               badges: item.badges ? item.badges.split(',') : []
             }))
           }));
