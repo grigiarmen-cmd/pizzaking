@@ -145,14 +145,6 @@ export default function Admin() {
   });
   const [estimatedTime, setEstimatedTime] = useState('25-35 min');
 
-  const toggleStoreOpen = () => {
-    setIsOpenStore(prev => {
-      const next = !prev;
-      localStorage.setItem('pk_store_manual_open', String(next));
-      return next;
-    });
-  };
-
   // Live Order Notification Toast
   const [newOrderToast, setNewOrderToast] = useState(null);
   const knownOrderIdsRef = useRef(null);

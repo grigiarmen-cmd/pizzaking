@@ -363,15 +363,13 @@ export default function Checkout() {
                     </div>
                   ) : (
                     <button type="submit" className="btn btn-primary" disabled={isValidatingAddress}>
-                      {isValidatingAddress ? 'Adresse wird geprüft...' : 'Weiter zur Zahlung'}
+                      {isValidatingAddress ? (
+                        <>Adresse wird geprüft... <Loader2 size={18} className="ml-2 animate-spin" /></>
+                      ) : (
+                        <>Weiter <ArrowRight size={20} className="ml-2"/></>
+                      )}
                     </button>
                   )}
-                    {isValidatingAddress ? (
-                      <>Adresse wird geprüft... <Loader2 size={18} className="ml-2 animate-spin" /></>
-                    ) : (
-                      <>Weiter <ArrowRight size={20} className="ml-2"/></>
-                    )}
-                  </button>
                 </div>
               </form>
             </div>
