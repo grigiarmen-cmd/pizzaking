@@ -2622,7 +2622,7 @@ export const menuData = [
           "ru": "кола апельсин микс"
         },
         "price": "3,50 €",
-        "image": "/flensburger küstenlimo orange +cola.jpeg"
+        "image": "/flensburger-kuestenlimo-orange-cola.jpeg"
       },
       {
         "id": "127",
