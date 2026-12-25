@@ -83,11 +83,15 @@ export function AdminProvider({ children }) {
     localStorage.setItem('pk_blacklisted_emails', JSON.stringify(blacklistedEmails));
   }, [blacklistedEmails]);
 
-  const [isStoreOpen, setIsStoreOpen] = useState(true);
+  const [isStoreOpen, setIsStoreOpen] = useState(() => {
+    const saved = localStorage.getItem('pk_store_open');
+    return saved === null ? true : saved === 'true';
+  });
 
   const toggleStoreOpen = async () => {
     const next = !isStoreOpen;
     setIsStoreOpen(next);
+    localStorage.setItem('pk_store_open', String(next));
     try {
       await fetch(`${API_URL}/store-status`, {
         method: 'POST',
