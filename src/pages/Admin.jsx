@@ -1141,15 +1141,24 @@ export default function Admin() {
                     </p>
                   </div>
 
-                  <div style={{ position: 'relative' }}>
-                    <Search size={16} color="#888" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
-                    <input 
-                      type="text"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Gericht suchen..."
-                      style={{ padding: '10px 14px 10px 38px', background: '#121312', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', color: '#fff', outline: 'none', width: '250px' }}
-                    />
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
+                    <div style={{ position: 'relative' }}>
+                      <Search size={16} color="#888" style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)' }} />
+                      <input 
+                        type="text"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        placeholder="Gericht oder Nr. suchen..."
+                        style={{ padding: '10px 14px 10px 38px', background: '#121312', border: '1px solid rgba(255,255,255,0.15)', borderRadius: '10px', color: '#fff', outline: 'none', width: '250px' }}
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowNewMenuModal(true)}
+                      style={{ background: '#cfa670', color: '#000', border: 'none', padding: '10px 16px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+                    >
+                      <Plus size={16} /> Neues Gericht
+                    </button>
                   </div>
                 </div>
 
