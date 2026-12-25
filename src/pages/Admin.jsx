@@ -1453,8 +1453,41 @@ export default function Admin() {
                 <input type="text" required value={newMenuPrice} onChange={e => setNewMenuPrice(e.target.value)} placeholder="12,90 €" style={{ width: '100%', padding: '10px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }} />
               </div>
               <div>
-                <label style={{ display: 'block', color: '#cfa670', fontSize: '0.8rem', marginBottom: '6px' }}>Bild-Pfad / URL</label>
-                <input type="text" value={newMenuImage} onChange={e => setNewMenuImage(e.target.value)} style={{ width: '100%', padding: '10px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }} />
+                <label style={{ display: 'block', color: '#cfa670', fontSize: '0.8rem', marginBottom: '6px' }}>Bild hochladen (wird automatisch perfekt zugeschnitten)</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    const reader = new FileReader();
+                    reader.onload = (ev) => {
+                      const img = new Image();
+                      img.onload = () => {
+                        const targetW = 600;
+                        const targetH = 450;
+                        const canvas = document.createElement('canvas');
+                        canvas.width = targetW;
+                        canvas.height = targetH;
+                        const ctx = canvas.getContext('2d');
+                        const scale = Math.max(targetW / img.width, targetH / img.height);
+                        const drawW = img.width * scale;
+                        const drawH = img.height * scale;
+                        const dx = (targetW - drawW) / 2;
+                        const dy = (targetH - drawH) / 2;
+                        ctx.drawImage(img, dx, dy, drawW, drawH);
+                        setNewMenuImage(canvas.toDataURL('image/jpeg', 0.85));
+                      };
+                      img.src = ev.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                  }}
+                  style={{ width: '100%', padding: '8px', background: '#1a1b1a', border: '1px solid rgba(207,166,112,0.35)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box', marginBottom: '8px', cursor: 'pointer' }}
+                />
+                {newMenuImage && (
+                  <img src={newMenuImage} alt="Vorschau" style={{ width: '100%', height: '140px', objectFit: 'cover', borderRadius: '10px', border: '1px solid rgba(207,166,112,0.3)', marginBottom: '8px' }} />
+                )}
+                <input type="text" value={newMenuImage} onChange={e => setNewMenuImage(e.target.value)} placeholder="Oder Bild-Pfad / URL" style={{ width: '100%', padding: '10px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box', fontSize: '0.8rem' }} />
               </div>
               <button type="submit" style={{ background: '#cfa670', color: '#000', border: 'none', padding: '14px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', marginTop: '6px' }}>
                 Gericht hinzufügen & Live speichern
