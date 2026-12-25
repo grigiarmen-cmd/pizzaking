@@ -25,7 +25,7 @@ export default function Home() {
   const [selectedProduct, setSelectedProduct] = useState(null);
 
   const getProduct = (id) => {
-    for (const category of menuData) {
+    for (const category of activeMenuData) {
       const item = category.items.find(p => p.id === id);
       if (item) {
         return { ...item, _category: category.category };
@@ -230,7 +230,7 @@ export default function Home() {
 
             <div className="mini-menu-list">
               {React.useMemo(() => {
-                const allItems = menuData.flatMap(cat => cat.items);
+                const allItems = activeMenuData.flatMap(cat => cat.items);
                 // Shuffle array
                 const shuffled = allItems.sort(() => 0.5 - Math.random());
                 // Select 8 items
