@@ -182,32 +182,53 @@ export default function Menu() {
                     )}
                     {products.map((product, index) => {
                       const desc = typeof product.desc === 'object' ? (product.desc[language] || product.desc.de) : product.desc;
+                      const isSoldOut = Boolean(product.isSoldOut || (product.stock !== null && product.stock !== undefined && product.stock <= 0));
+                      const isTopSeller = Boolean(product.isTopSeller || product.bestseller);
                       return (
                       <motion.div 
                         key={product.id}
                         className="menu-list-item"
-                        onClick={() => setSelectedProduct({
-                          id: product.id,
-                          name: product.name,
-                          price: parseFloat(product.price.split(' ')[0].replace(',', '.')) || 0,
-                          description: desc,
-                          imageUrl: product.image,
-                          fullPrice: product.price,
-                          category: activeCategory
-                        })}
+                        style={{ opacity: isSoldOut ? 0.55 : 1, cursor: isSoldOut ? 'not-allowed' : 'pointer' }}
+                        onClick={() => {
+                          if (isSoldOut) {
+                            alert('Dieser Artikel ist leider ausverkauft.');
+                            return;
+                          }
+                          setSelectedProduct({
+                            id: product.id,
+                            name: product.name,
+                            price: parseFloat(product.price.split(' ')[0].replace(',', '.')) || 0,
+                            description: desc,
+                            imageUrl: product.image,
+                            fullPrice: product.price,
+                            category: activeCategory
+                          });
+                        }}
                         initial={{ opacity: 0, x: -10 }}
-                        animate={{ opacity: 1, x: 0 }}
+                        animate={{ opacity: isSoldOut ? 0.55 : 1, x: 0 }}
                         transition={{ delay: index * 0.05 }}
-                        whileHover={{ scale: 1.02, backgroundColor: 'rgba(255, 255, 255, 0.05)' }}
+                        whileHover={isSoldOut ? {} : { scale: 1.02, backgroundColor: 'rgba(255, 255, 255, 0.05)' }}
                       >
                         <div className="menu-item-thumb">
                           <img src={product.image} alt={product.name} loading="lazy" />
                         </div>
                         <div className="menu-item-info">
                           <div className="menu-item-header">
-                            <h3 className="menu-item-title">{`${String(product.articleNo || product.id).replace(/-M$/i, '')}. ${product.name}`.toUpperCase()}</h3>
+                            <h3 className="menu-item-title">
+                              {`${String(product.articleNo || product.id).replace(/-M$/i, '')}. ${product.name}`.toUpperCase()}
+                              {isTopSeller && (
+                                <span style={{ marginLeft: '8px', fontSize: '0.7rem', background: '#cfa670', color: '#000', padding: '2px 7px', borderRadius: '999px', fontWeight: 'bold', verticalAlign: 'middle' }}>
+                                  ★ Topseller
+                                </span>
+                              )}
+                              {isSoldOut && (
+                                <span style={{ marginLeft: '8px', fontSize: '0.7rem', background: '#e74c3c', color: '#fff', padding: '2px 7px', borderRadius: '999px', fontWeight: 'bold', verticalAlign: 'middle' }}>
+                                  Ausverkauft
+                                </span>
+                              )}
+                            </h3>
                             <div className="menu-item-dots"></div>
-                            <span className="menu-item-price">{product.price}</span>
+                            <span className="menu-item-price">{isSoldOut ? 'Ausverkauft' : product.price}</span>
                           </div>
                           <p className="menu-item-desc">{desc}</p>
                         </div>

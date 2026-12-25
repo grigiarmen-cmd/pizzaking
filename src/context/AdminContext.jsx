@@ -96,11 +96,19 @@ export function AdminProvider({ children }) {
         if (data && data.length > 0) {
           const formattedMenu = data.map(cat => ({
             category: cat.title,
-            items: cat.items.map(item => ({
-              ...item,
-              desc: item.description !== undefined && item.description !== null ? item.description : item.desc,
-              badges: item.badges ? item.badges.split(',') : []
-            }))
+            items: cat.items.map(item => {
+              const badgeList = item.badges ? String(item.badges).split(',').map(b => b.trim()).filter(Boolean) : [];
+              const stockBadge = badgeList.find(b => b.startsWith('stock:'));
+              const parsedStock = stockBadge ? parseInt(stockBadge.split(':')[1], 10) : null;
+              return {
+                ...item,
+                desc: item.description !== undefined && item.description !== null ? item.description : item.desc,
+                isTopSeller: Boolean(item.bestseller || item.isTopSeller),
+                isSoldOut: badgeList.includes('soldout') || (parsedStock !== null && !isNaN(parsedStock) && parsedStock <= 0),
+                stock: parsedStock !== null && !isNaN(parsedStock) ? parsedStock : null,
+                badges: badgeList
+              };
+            })
           }));
           if (formattedMenu.length < defaultMenuData.length) {
             const merged = defaultMenuData.map(defCat => ({

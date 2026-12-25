@@ -872,7 +872,7 @@ app.post('/api/menu/item', authenticateAdmin, async (req, res) => {
 app.put('/api/menu/item/:id', authenticateAdmin, async (req, res) => {
   try {
     const { id } = req.params;
-    const { articleNo, name, price, desc, description, image, isTopSeller, bestseller, category } = req.body;
+    const { articleNo, name, price, desc, description, image, isTopSeller, bestseller, isSoldOut, stock, category } = req.body;
     const validData = {};
     if (name !== undefined) validData.name = name;
     if (price !== undefined) validData.price = price;
@@ -883,6 +883,17 @@ app.put('/api/menu/item/:id', authenticateAdmin, async (req, res) => {
     if (image !== undefined) validData.image = image;
     if (isTopSeller !== undefined || bestseller !== undefined) {
       validData.bestseller = Boolean(isTopSeller !== undefined ? isTopSeller : bestseller);
+    }
+    if (isSoldOut !== undefined || stock !== undefined) {
+      const badgeParts = [];
+      const parsedStock = stock !== null && stock !== undefined && stock !== '' ? parseInt(stock, 10) : null;
+      if (isSoldOut || (parsedStock !== null && !isNaN(parsedStock) && parsedStock <= 0)) {
+        badgeParts.push('soldout');
+      }
+      if (parsedStock !== null && !isNaN(parsedStock)) {
+        badgeParts.push(`stock:${Math.max(0, parsedStock)}`);
+      }
+      validData.badges = badgeParts.length > 0 ? badgeParts.join(',') : null;
     }
     if (articleNo && String(articleNo).trim() !== '' && String(articleNo).trim() !== id) {
       validData.id = String(articleNo).trim();
