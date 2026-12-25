@@ -113,7 +113,10 @@ export function AdminProvider({ children }) {
                 merged.push(targetCat);
               }
               for (const dbItem of dbCat.items) {
-                const idx = targetCat.items.findIndex(i => String(i.id) === String(dbItem.id));
+                let idx = targetCat.items.findIndex(i => String(i.id) === String(dbItem.id));
+                if (idx < 0 && dbItem.name) {
+                  idx = targetCat.items.findIndex(i => i.name && i.name.toLowerCase() === dbItem.name.toLowerCase());
+                }
                 if (idx >= 0) {
                   targetCat.items[idx] = { ...targetCat.items[idx], ...dbItem };
                 } else {
