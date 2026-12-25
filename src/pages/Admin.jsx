@@ -59,6 +59,7 @@ export default function Admin() {
     offers, 
     removeOffer, 
     menu, 
+    addMenuItem,
     updateMenuItem,
     bulkUpdatePrices,
     allUsers,
@@ -106,6 +107,15 @@ export default function Admin() {
   const [newOfferPrice, setNewOfferPrice] = useState('');
   const [newOfferBadge, setNewOfferBadge] = useState('HOT DEAL');
   const [newOfferImage, setNewOfferImage] = useState('/images/pizzen/pizzen%20fleisch/pizza%20king%20II.jpeg');
+
+  // New Menu Item Modal State
+  const [showNewMenuModal, setShowNewMenuModal] = useState(false);
+  const [newMenuCategory, setNewMenuCategory] = useState('Pizza');
+  const [newMenuId, setNewMenuId] = useState('');
+  const [newMenuName, setNewMenuName] = useState('');
+  const [newMenuDesc, setNewMenuDesc] = useState('');
+  const [newMenuPrice, setNewMenuPrice] = useState('');
+  const [newMenuImage, setNewMenuImage] = useState('/images/pizzen/pizzen%20fleisch/pizza%20king%20II.jpeg');
 
   // Edit Menu Item Modal State
   const [editingItem, setEditingItem] = useState(null);
@@ -1378,6 +1388,67 @@ export default function Admin() {
 
               <button type="submit" style={{ background: '#cfa670', color: '#000', border: 'none', padding: '14px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', marginTop: '10px' }}>
                 Angebot Live Schalten
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL: ADD NEW MENU ITEM */}
+      {showNewMenuModal && (
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '20px' }}>
+          <div style={{ background: '#121312', border: '1px solid rgba(207,166,112,0.4)', borderRadius: '20px', padding: '30px', width: '100%', maxWidth: '480px', maxHeight: '90vh', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '20px' }}>
+              <h3 style={{ margin: 0, color: '#cfa670', fontFamily: 'Cinzel, serif' }}>Neues Gericht hinzufügen</h3>
+              <button onClick={() => setShowNewMenuModal(false)} style={{ background: 'none', border: 'none', color: '#888', cursor: 'pointer' }}><X /></button>
+            </div>
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                if (!newMenuName || !newMenuPrice) return;
+                addMenuItem(newMenuCategory, {
+                  id: newMenuId.trim() || undefined,
+                  name: newMenuName.trim(),
+                  desc: newMenuDesc.trim(),
+                  price: newMenuPrice.trim(),
+                  image: newMenuImage.trim()
+                });
+                setShowNewMenuModal(false);
+                setNewMenuId('');
+                setNewMenuName('');
+                setNewMenuDesc('');
+                setNewMenuPrice('');
+              }}
+              style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}
+            >
+              <div>
+                <label style={{ display: 'block', color: '#cfa670', fontSize: '0.8rem', marginBottom: '6px' }}>Kategorie</label>
+                <select value={newMenuCategory} onChange={e => setNewMenuCategory(e.target.value)} style={{ width: '100%', padding: '10px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }}>
+                  {menu.map(c => <option key={c.category} value={c.category}>{c.category}</option>)}
+                </select>
+              </div>
+              <div>
+                <label style={{ display: 'block', color: '#cfa670', fontSize: '0.8rem', marginBottom: '6px' }}>Artikelnummer (für Kasse / WinOrder)</label>
+                <input type="text" value={newMenuId} onChange={e => setNewMenuId(e.target.value)} placeholder="z. B. 201, 144A" style={{ width: '100%', padding: '10px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }} />
+              </div>
+              <div>
+                <label style={{ display: 'block', color: '#cfa670', fontSize: '0.8rem', marginBottom: '6px' }}>Gericht Name *</label>
+                <input type="text" required value={newMenuName} onChange={e => setNewMenuName(e.target.value)} placeholder="z. B. Pizza Spezial" style={{ width: '100%', padding: '10px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }} />
+              </div>
+              <div>
+                <label style={{ display: 'block', color: '#cfa670', fontSize: '0.8rem', marginBottom: '6px' }}>Beschreibung</label>
+                <textarea rows={2} value={newMenuDesc} onChange={e => setNewMenuDesc(e.target.value)} placeholder="Zutaten / Beschreibung..." style={{ width: '100%', padding: '10px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }} />
+              </div>
+              <div>
+                <label style={{ display: 'block', color: '#cfa670', fontSize: '0.8rem', marginBottom: '6px' }}>Preis (z. B. 12,90 €) *</label>
+                <input type="text" required value={newMenuPrice} onChange={e => setNewMenuPrice(e.target.value)} placeholder="12,90 €" style={{ width: '100%', padding: '10px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }} />
+              </div>
+              <div>
+                <label style={{ display: 'block', color: '#cfa670', fontSize: '0.8rem', marginBottom: '6px' }}>Bild-Pfad / URL</label>
+                <input type="text" value={newMenuImage} onChange={e => setNewMenuImage(e.target.value)} style={{ width: '100%', padding: '10px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }} />
+              </div>
+              <button type="submit" style={{ background: '#cfa670', color: '#000', border: 'none', padding: '14px', borderRadius: '10px', fontWeight: 'bold', cursor: 'pointer', marginTop: '6px' }}>
+                Gericht hinzufügen & Live speichern
               </button>
             </form>
           </div>

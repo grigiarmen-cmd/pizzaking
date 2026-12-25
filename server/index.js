@@ -844,6 +844,30 @@ app.get('/api/menu', async (req, res) => {
   }
 });
 
+app.post('/api/menu/item', authenticateAdmin, async (req, res) => {
+  try {
+    const { category, id, name, description, price, image } = req.body;
+    let cat = await prisma.menuCategory.findFirst({ where: { title: category } });
+    if (!cat) {
+      cat = await prisma.menuCategory.create({ data: { title: category || 'Sonstiges', order: 99 } });
+    }
+    const created = await prisma.menuItem.create({
+      data: {
+        id: id ? String(id) : undefined,
+        name: name || 'Neues Gericht',
+        description: typeof description === 'object' ? (description.de || '') : (description || ''),
+        price: price || '0,00 €',
+        image: image || '/images/pizzen/pizzen%20fleisch/pizza%20king%20II.jpeg',
+        categoryId: cat.id
+      }
+    });
+    res.status(201).json(created);
+  } catch (error) {
+    console.error('Error creating menu item:', error);
+    res.status(500).json({ error: 'Failed to create menu item' });
+  }
+});
+
 app.put('/api/menu/item/:id', authenticateAdmin, async (req, res) => {
   try {
     const { id } = req.params;

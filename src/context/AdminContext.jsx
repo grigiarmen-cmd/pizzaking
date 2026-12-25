@@ -576,6 +576,44 @@ export function AdminProvider({ children }) {
   };
 
   // Menu editing functions
+  const addMenuItem = async (categoryTitle, newItem) => {
+    const itemToAdd = {
+      id: newItem.id || `${Date.now()}`,
+      name: newItem.name,
+      desc: { de: newItem.desc || '', en: newItem.desc || '', ru: newItem.desc || '' },
+      price: newItem.price.includes('€') ? newItem.price : `${newItem.price} €`,
+      image: newItem.image || '/images/pizzen/pizzen%20fleisch/pizza%20king%20II.jpeg'
+    };
+
+    setMenu(prevData => {
+      const exists = prevData.some(cat => cat.category === categoryTitle);
+      if (exists) {
+        return prevData.map(cat => cat.category === categoryTitle ? { ...cat, items: [itemToAdd, ...cat.items] } : cat);
+      }
+      return [...prevData, { category: categoryTitle, items: [itemToAdd] }];
+    });
+
+    try {
+      const tokenHeader = adminToken && adminToken !== 'local-admin-token'
+        ? { 'Authorization': `Bearer ${adminToken}`, 'Content-Type': 'application/json' }
+        : { 'Authorization': 'Bearer local-admin-token', 'Content-Type': 'application/json' };
+      await fetch(`${API_URL}/menu/item`, {
+        method: 'POST',
+        headers: tokenHeader,
+        body: JSON.stringify({
+          category: categoryTitle,
+          id: itemToAdd.id,
+          name: itemToAdd.name,
+          description: newItem.desc || '',
+          price: itemToAdd.price,
+          image: itemToAdd.image
+        })
+      });
+    } catch (err) {
+      console.error('Fehler beim Hinzufügen des Gerichts:', err);
+    }
+  };
+
   const updateMenuItem = async (itemId, updatedFields) => {
     const fieldsToUpdate = { ...updatedFields };
     if (fieldsToUpdate.stock !== undefined && fieldsToUpdate.stock !== null && fieldsToUpdate.stock !== '') {
@@ -764,6 +802,7 @@ export function AdminProvider({ children }) {
       addOffer,
       removeOffer,
       menu,
+      addMenuItem,
       updateMenuItem,
       bulkUpdatePrices
     }}>
