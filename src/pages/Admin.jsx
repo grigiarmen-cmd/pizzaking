@@ -62,6 +62,8 @@ export default function Admin() {
     addMenuItem,
     updateMenuItem,
     bulkDeleteMenuItems,
+    isStoreOpen,
+    toggleStoreOpen,
     bulkUpdatePrices,
     allUsers,
     deleteUser,
@@ -407,11 +409,11 @@ export default function Admin() {
           </div>
 
           <button 
-            className={`admin-pill ${isOpenStore ? 'open' : 'closed'}`}
+            className={`admin-pill ${isStoreOpen ? 'open' : 'closed'}`}
             onClick={toggleStoreOpen}
           >
             <Power size={16} />
-            {isOpenStore ? 'RESTAURANT GEÖFFNET' : 'GESCHLOSSEN'}
+            {isStoreOpen ? 'RESTAURANT GEÖFFNET' : 'GESCHLOSSEN'}
           </button>
 
           <button className="admin-btn" onClick={logout} style={{ background: 'rgba(239,68,68,0.15)', color: '#ef4444', borderColor: 'rgba(239,68,68,0.3)' }} title="Abmelden">

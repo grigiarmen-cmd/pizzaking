@@ -845,6 +845,17 @@ const groqTools = [
 ];
 
 // --- MENU API ---
+let storeIsOpen = true;
+
+app.get('/api/store-status', (req, res) => {
+  res.json({ isOpen: storeIsOpen });
+});
+
+app.post('/api/store-status', authenticateAdmin, (req, res) => {
+  storeIsOpen = Boolean(req.body?.isOpen);
+  res.json({ isOpen: storeIsOpen });
+});
+
 app.get('/api/menu', async (req, res) => {
   try {
     const categories = await prisma.menuCategory.findMany({

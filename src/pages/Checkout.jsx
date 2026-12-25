@@ -14,7 +14,7 @@ const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID || "AZchW2TIdgYmS
 
 export default function Checkout() {
   const { cartItems, cartTotal, clearCart, removeFromCart, updateQuantity } = useCart();
-  const { addOrder, isEmailBlacklisted } = useAdmin();
+  const { addOrder, isEmailBlacklisted, isStoreOpen } = useAdmin();
   const [step, setStep] = useState(1);
   const [orderType, setOrderType] = useState('delivery'); // delivery or pickup
   const [payment, setPayment] = useState('paypal');
@@ -331,7 +331,15 @@ export default function Checkout() {
 
                 <div className="step-actions split">
                   <button type="button" className="btn btn-outline" onClick={handlePrev} disabled={isValidatingAddress}><ArrowLeft size={20} className="mr-2"/> Zurück</button>
-                  <button type="submit" className="btn btn-primary" disabled={isValidatingAddress}>
+                  {!isStoreOpen ? (
+                    <div style={{ background: 'rgba(231, 76, 60, 0.15)', border: '1px solid #e74c3c', borderRadius: '10px', padding: '16px', color: '#ff8a80', textAlign: 'center', fontWeight: 'bold' }}>
+                      Unser Restaurant hat gerade geschlossen. Leider können Sie aktuell nichts mehr bestellen (ab morgen 11:00 Uhr wieder geöffnet).
+                    </div>
+                  ) : (
+                    <button type="submit" className="btn btn-primary" disabled={isValidatingAddress}>
+                      {isValidatingAddress ? 'Adresse wird geprüft...' : 'Weiter zur Zahlung'}
+                    </button>
+                  )}
                     {isValidatingAddress ? (
                       <>Adresse wird geprüft... <Loader2 size={18} className="ml-2 animate-spin" /></>
                     ) : (

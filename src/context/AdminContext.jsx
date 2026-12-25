@@ -83,8 +83,33 @@ export function AdminProvider({ children }) {
     localStorage.setItem('pk_blacklisted_emails', JSON.stringify(blacklistedEmails));
   }, [blacklistedEmails]);
 
+  const [isStoreOpen, setIsStoreOpen] = useState(true);
+
+  const toggleStoreOpen = async () => {
+    const next = !isStoreOpen;
+    setIsStoreOpen(next);
+    try {
+      await fetch(`${API_URL}/store-status`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${adminToken}`
+        },
+        body: JSON.stringify({ isOpen: next })
+      });
+    } catch (err) {
+      console.error("Fehler beim Ändern des Restaurant-Status:", err);
+    }
+  };
+
   // Fetch initial data & 5-Second Auto-Polling for live orders while logged in
   useEffect(() => {
+    fetch(`${API_URL}/store-status`, { cache: 'no-store' })
+      .then(res => res.json())
+      .then(data => {
+        if (typeof data?.isOpen === 'boolean') setIsStoreOpen(data.isOpen);
+      })
+      .catch(() => {});
     fetch(`${API_URL}/offers`, { cache: 'no-store' })
       .then(res => res.json())
       .then(data => setOffers(Array.isArray(data) ? data : []))
@@ -863,7 +888,9 @@ export function AdminProvider({ children }) {
       addMenuItem,
       updateMenuItem,
       bulkUpdatePrices,
-      bulkDeleteMenuItems
+      bulkDeleteMenuItems,
+      isStoreOpen,
+      toggleStoreOpen
     }}>
       {children}
     </AdminContext.Provider>
