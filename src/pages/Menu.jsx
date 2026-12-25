@@ -9,7 +9,7 @@ import './Menu.css';
 
 export default function Menu() {
   const { addToCart } = useCart();
-  const { language, menu: contextMenu } = useAdmin();
+  const { language, menu: contextMenu, isStoreOpen } = useAdmin();
   const activeMenuData = contextMenu && contextMenu.length > 0 ? contextMenu : menuData;
 
   const displayMenuData = React.useMemo(() => {
@@ -190,6 +190,10 @@ export default function Menu() {
                         className="menu-list-item"
                         style={{ opacity: isSoldOut ? 0.55 : 1, cursor: isSoldOut ? 'not-allowed' : 'pointer' }}
                         onClick={() => {
+                          if (!isStoreOpen) {
+                            alert('Unser Restaurant hat gerade geschlossen. Leider können Sie aktuell nichts mehr bestellen (ab morgen 11:00 Uhr wieder geöffnet).');
+                            return;
+                          }
                           if (isSoldOut) {
                             alert('Dieser Artikel ist leider ausverkauft.');
                             return;
