@@ -1113,9 +1113,13 @@ export default function Admin() {
               .filter(item => {
                 const q = String(searchQuery || '').toLowerCase().trim();
                 if (!q) return true;
-                return safeText(item?.name).toLowerCase().includes(q)
-                  || String(item?.id || '').toLowerCase().includes(q)
-                  || String(item?.articleNo || '').toLowerCase().includes(q);
+                const nameMatch = safeText(item?.name).toLowerCase().includes(q);
+                if (/\d/.test(q)) {
+                  return nameMatch
+                    || String(item?.id || '').toLowerCase().includes(q)
+                    || String(item?.articleNo || '').toLowerCase().includes(q);
+                }
+                return nameMatch;
               })
               .sort((a, b) => {
                 const q = String(searchQuery || '').toLowerCase().trim();
