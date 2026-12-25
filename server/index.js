@@ -834,6 +834,7 @@ const groqTools = [
 app.get('/api/menu', async (req, res) => {
   try {
     const categories = await prisma.menuCategory.findMany({
+      where: { title: { not: 'Sonstiges' } },
       include: { items: true },
       orderBy: { order: 'asc' }
     });
@@ -896,9 +897,12 @@ app.put('/api/menu/item/:id', authenticateAdmin, async (req, res) => {
       return res.json(updatedItem);
     }
 
-    let cat = await prisma.menuCategory.findFirst({ where: { title: category || 'Sonstiges' } });
+    if (!category) {
+      return res.status(400).json({ error: 'Category is required' });
+    }
+    let cat = await prisma.menuCategory.findFirst({ where: { title: category } });
     if (!cat) {
-      cat = await prisma.menuCategory.create({ data: { title: category || 'Sonstiges', order: 99 } });
+      cat = await prisma.menuCategory.create({ data: { title: category, order: 99 } });
     }
     const createdItem = await prisma.menuItem.create({
       data: {
