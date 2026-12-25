@@ -888,15 +888,6 @@ app.put('/api/menu/item/:id', authenticateAdmin, async (req, res) => {
       validData.id = String(articleNo).trim();
     }
 
-    const existing = await prisma.menuItem.findUnique({ where: { id } });
-    if (existing) {
-      const updatedItem = await prisma.menuItem.update({
-        where: { id },
-        data: validData
-      });
-      return res.json(updatedItem);
-    }
-
     if (!category) {
       return res.status(400).json({ error: 'Category is required' });
     }
@@ -904,6 +895,17 @@ app.put('/api/menu/item/:id', authenticateAdmin, async (req, res) => {
     if (!cat) {
       cat = await prisma.menuCategory.create({ data: { title: category, order: 99 } });
     }
+
+    const existing = await prisma.menuItem.findUnique({ where: { id } })
+      || (validData.id ? await prisma.menuItem.findUnique({ where: { id: validData.id } }) : null);
+    if (existing) {
+      const updatedItem = await prisma.menuItem.update({
+        where: { id: existing.id },
+        data: { ...validData, categoryId: cat.id }
+      });
+      return res.json(updatedItem);
+    }
+
     const createdItem = await prisma.menuItem.create({
       data: {
         id: validData.id || id,
