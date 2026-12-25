@@ -213,6 +213,7 @@ export default function Admin() {
     if (!editingItem) return;
     updateMenuItem(editingItem.id, {
       articleNo: editArticleNo.trim(),
+      category: editingItem.category,
       name: editName,
       price: editPrice.includes('€') ? editPrice : `${editPrice} €`,
       desc: editDesc,
