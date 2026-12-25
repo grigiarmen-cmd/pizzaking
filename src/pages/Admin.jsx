@@ -1525,6 +1525,11 @@ export default function Admin() {
 
             <form onSubmit={handleSaveMenuItem} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
               <div>
+                <label style={{ display: 'block', fontSize: '0.8rem', color: '#aaa', marginBottom: '6px' }}>Artikelnummer</label>
+                <input type="text" value={editArticleNo} onChange={e => setEditArticleNo(e.target.value)} placeholder="z. B. 119A" style={{ width: '100%', padding: '12px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }} />
+              </div>
+
+              <div>
                 <label style={{ display: 'block', fontSize: '0.8rem', color: '#aaa', marginBottom: '6px' }}>Gerichtsname</label>
                 <input type="text" required value={editName} onChange={e => setEditName(e.target.value)} style={{ width: '100%', padding: '12px', background: '#1a1b1a', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '8px', color: '#fff', boxSizing: 'border-box' }} />
               </div>
