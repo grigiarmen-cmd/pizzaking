@@ -274,3 +274,20 @@
     order: -1;
   }
 }
+
+@media (max-width: 600px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .step-actions.split {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .step-actions.split .btn {
+    flex: 1 1 auto;
+    min-width: 120px;
+    justify-content: center;
+  }
+}
