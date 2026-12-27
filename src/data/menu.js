@@ -1809,11 +1809,22 @@ export const menuData = [
       },
       {
         "id": "112-AS",
-        "name": "Portion American-Sauce (Dip)",
+        "name": "Portion American Dressing (Dip)",
         "desc": {
-          "de": "Portion American-Sauce",
-          "en": "portion american sauce",
+          "de": "Portion American Dressing",
+          "en": "portion american dressing",
           "ru": "американский соус"
+        },
+        "price": "2,40 €",
+        "image": "/Fladenbrot_with_garlic_sauce_2K_202608121900.jpeg"
+      },
+      {
+        "id": "142H",
+        "name": "Portion Haus-Sauce (Dip)",
+        "desc": {
+          "de": "hausgemachte Haus-Sauce",
+          "en": "house sauce",
+          "ru": "фирменный соус"
         },
         "price": "2,40 €",
         "image": "/Fladenbrot_with_garlic_sauce_2K_202608121900.jpeg"
