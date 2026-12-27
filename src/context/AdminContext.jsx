@@ -87,6 +87,7 @@ export function AdminProvider({ children }) {
     const saved = localStorage.getItem('pk_store_open');
     return saved === null ? true : saved === 'true';
   });
+  const [syncStatus, setSyncStatus] = useState('ok');
 
   const toggleStoreOpen = async () => {
     const next = !isStoreOpen;
@@ -206,9 +207,24 @@ export function AdminProvider({ children }) {
       pollTick++;
       // 1. Orders Live-Sync (every 3 seconds)
       fetch(`${API_URL}/orders`, { cache: 'no-store', headers: tokenHeader })
-        .then(res => res.json())
+        .then(res => {
+          if (res.status === 401 || res.status === 403) {
+            setSyncStatus('error');
+            localStorage.removeItem('pk_admin_token');
+            localStorage.removeItem('pk_admin_auth');
+            setAdminToken('');
+            setIsAuthenticated(false);
+            throw new Error('Admin-Sitzung abgelaufen');
+          }
+          if (!res.ok) {
+            setSyncStatus('error');
+            throw new Error(`HTTP ${res.status}`);
+          }
+          return res.json();
+        })
         .then(data => {
           if (Array.isArray(data)) {
+            setSyncStatus('ok');
             setOrders(prev => {
               if (JSON.stringify(prev) === JSON.stringify(data)) {
                 return prev;
@@ -217,7 +233,10 @@ export function AdminProvider({ children }) {
             });
           }
         })
-        .catch(err => console.error("Auto-Polling Fehler (Bestellungen):", err));
+        .catch(err => {
+          setSyncStatus('error');
+          console.error("Auto-Polling Fehler (Bestellungen):", err);
+        });
 
       // 2-4. Users, Newsletter & Blacklist only every ~30 seconds (saves 90% API traffic)
       if (pollTick === 1 || pollTick % 10 === 0) {
@@ -894,7 +913,8 @@ export function AdminProvider({ children }) {
       bulkUpdatePrices,
       bulkDeleteMenuItems,
       isStoreOpen,
-      toggleStoreOpen
+      toggleStoreOpen,
+      syncStatus
     }}>
       {children}
     </AdminContext.Provider>

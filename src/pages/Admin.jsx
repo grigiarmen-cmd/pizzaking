@@ -64,6 +64,7 @@ export default function Admin() {
     bulkDeleteMenuItems,
     isStoreOpen,
     toggleStoreOpen,
+    syncStatus,
     bulkUpdatePrices,
     allUsers,
     deleteUser,
@@ -381,10 +382,34 @@ export default function Admin() {
         </div>
 
         <div className="admin-status-pills">
-          <div style={{ background: 'rgba(34,197,94,0.15)', color: '#22c55e', border: '1px solid rgba(34,197,94,0.3)', padding: '6px 12px', borderRadius: '8px', fontSize: '0.8rem', fontWeight: 'bold', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <span style={{ width: '8px', height: '8px', borderRadius: '50%', background: '#22c55e', display: 'inline-block', boxShadow: '0 0 8px #22c55e' }}></span>
-            Live-Sync (Aktiv)
-          </div>
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            title="Klicken zum Neu laden"
+            style={{
+              background: syncStatus === 'error' ? 'rgba(239,68,68,0.18)' : 'rgba(34,197,94,0.15)',
+              color: syncStatus === 'error' ? '#ef4444' : '#22c55e',
+              border: syncStatus === 'error' ? '1px solid rgba(239,68,68,0.45)' : '1px solid rgba(34,197,94,0.3)',
+              padding: '6px 12px',
+              borderRadius: '8px',
+              fontSize: '0.8rem',
+              fontWeight: 'bold',
+              display: 'flex',
+              alignItems: 'center',
+              gap: '6px',
+              cursor: 'pointer'
+            }}
+          >
+            <span style={{
+              width: '8px',
+              height: '8px',
+              borderRadius: '50%',
+              background: syncStatus === 'error' ? '#ef4444' : '#22c55e',
+              display: 'inline-block',
+              boxShadow: syncStatus === 'error' ? '0 0 8px #ef4444' : '0 0 8px #22c55e'
+            }}></span>
+            {syncStatus === 'error' ? 'Sync-Fehler (Klick zum Neu laden)' : 'Live-Sync (Aktiv)'}
+          </button>
 
           <div className="flex items-center gap-2">
             <span style={{ fontSize: '0.85rem', color: '#888' }}>Lieferzeit:</span>

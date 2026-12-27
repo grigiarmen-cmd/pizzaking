@@ -137,7 +137,7 @@ app.post('/api/auth/admin-login', strictAuthLimiter, checkHoneypot, (req, res) =
   const adminPassword = process.env.VITE_ADMIN_PASSWORD || process.env.ADMIN_PASSWORD;
   
   if (adminEmail && adminPassword && email.toLowerCase() === adminEmail.toLowerCase() && password === adminPassword) {
-    const token = jwt.sign({ isAdmin: true, email }, JWT_SECRET, { expiresIn: '7d' });
+    const token = jwt.sign({ isAdmin: true, email }, JWT_SECRET, { expiresIn: '365d' });
     return res.json({ token, success: true });
   }
   return res.status(401).json({ error: 'Invalid admin credentials' });
@@ -411,13 +411,22 @@ const buildWinOrderXml = (order) => {
       subParts.push(`${String(item.note || item.comment).trim()}`);
     }
 
-    const subArticlesXml = subParts.length > 0
-      ? `\n          <SubArticleList>${subParts.map(sp => `
+    let subPriceSum = 0;
+    const parsedSubParts = subParts.map(sp => {
+      const pMatch = sp.match(/\(\+\s*([0-9]+[.,][0-9]{1,2})\s*€\)/);
+      const spPrice = pMatch ? parseFloat(pMatch[1].replace(',', '.')) : 0;
+      if (!isNaN(spPrice) && spPrice > 0) subPriceSum += spPrice;
+      return { name: sp, price: (!isNaN(spPrice) && spPrice > 0 ? spPrice : 0).toFixed(2) };
+    });
+    const baseArticlePrice = Math.max(0, Number(item.price || 0) - subPriceSum).toFixed(2);
+
+    const subArticlesXml = parsedSubParts.length > 0
+      ? `\n          <SubArticleList>${parsedSubParts.map(sp => `
             <SubArticle>
               <ArticleNo></ArticleNo>
-              <ArticleName>${escapeXml(sp)}</ArticleName>
+              <ArticleName>${escapeXml(sp.name)}</ArticleName>
               <Count>1</Count>
-              <Price>0.00</Price>
+              <Price>${sp.price}</Price>
             </SubArticle>`).join('')}
           </SubArticleList>`
       : '';
@@ -428,7 +437,7 @@ const buildWinOrderXml = (order) => {
           <ArticleName>${name}</ArticleName>
           ${articleSize ? `<ArticleSize>${articleSize}</ArticleSize>` : ''}
           <Count>${count}</Count>
-          <Price>${price}</Price>
+          <Price>${baseArticlePrice}</Price>
           <Comment>${name}</Comment>${subArticlesXml}
         </Article>`;
   }).join('');
