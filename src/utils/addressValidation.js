@@ -284,12 +284,48 @@ export async function validateRealAddressWithOSM(street, plz, city) {
 
     if (!cleanStreet || !cleanPlz) return { isValid: true }; // Fallback if missing
 
-    // Extract house number if present
-    const houseNumberMatch = cleanStreet.match(/\b\d+\s*[a-zA-Z]?\b/);
-    const streetOnly = cleanStreet.replace(/\b\d+\s*[a-zA-Z]?\b/g, '').trim();
+    // Extract house number if present (strip commas/extra punctuation first)
+    const sanitizedStreet = cleanStreet.replace(/,/g, ' ').replace(/\s+/g, ' ').trim();
+    const streetOnly = sanitizedStreet.replace(/\b\d+\s*[a-zA-Z]?\b/g, '').replace(/[.,]+$/g, '').trim();
+
+    const normalizeStr = (s) => (s || '')
+      .toLowerCase()
+      .replace(/ß/g, 'ss')
+      .replace(/ä/g, 'ae')
+      .replace(/ö/g, 'oe')
+      .replace(/ü/g, 'ue')
+      .replace(/straße/g, 'strasse')
+      .replace(/str\./g, 'strasse')
+      .replace(/[-\s.,]/g, '')
+      .trim();
+
+    const levenshtein = (a, b) => {
+      if (!a || !b) return 99;
+      if (Math.abs(a.length - b.length) > 3) return 99;
+      const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+      for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+      for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+          dp[i][j] = a[i - 1] === b[j - 1]
+            ? dp[i - 1][j - 1]
+            : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);
+        }
+      }
+      return dp[a.length][b.length];
+    };
+
+    const fuzzyRoadMatch = (candidate, target) => {
+      if (!candidate || !target) return false;
+      if (candidate.includes(target) || target.includes(candidate)) return true;
+      const maxDist = target.length >= 7 ? 2 : (target.length >= 4 ? 1 : 0);
+      return levenshtein(candidate, target) <= maxDist;
+    };
+
+    const streetLower = normalizeStr(streetOnly || sanitizedStreet);
+    const cityLower = normalizeStr(cleanCity);
 
     // Call OpenStreetMap Nominatim API with query string for max flexibility in German towns
-    const query = `${cleanStreet}, ${cleanPlz} ${cleanCity}, Germany`;
+    const query = `${sanitizedStreet}, ${cleanPlz} ${cleanCity}, Germany`;
     const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&q=${encodeURIComponent(query)}`;
     
     const response = await fetch(url, {
@@ -303,15 +339,17 @@ export async function validateRealAddressWithOSM(street, plz, city) {
     }
 
     const data = await response.json();
-    const normalizeStr = (s) => (s || '').toLowerCase().replace(/ß/g, 'ss').replace(/straße/g, 'strasse').replace(/str\./g, 'strasse').trim();
-    const streetLower = normalizeStr(streetOnly || cleanStreet);
-    const cityLower = normalizeStr(cleanCity);
 
     const matchesRoadAndZip = (list) => Array.isArray(list) && list.some(item => {
-      const road = normalizeStr(item.address?.road || item.address?.pedestrian || item.address?.footway || item.name || '');
+      const addr = item.address || {};
+      const candidates = [
+        addr.road, addr.pedestrian, addr.footway, addr.square,
+        addr.neighbourhood, addr.quarter, addr.suburb, addr.residential,
+        addr.hamlet, addr.locality, item.name
+      ].map(normalizeStr).filter(Boolean);
       const display = normalizeStr(item.display_name || '');
-      const zip = (item.address?.postcode || '').trim();
-      const roadMatches = (road && (road.includes(streetLower) || streetLower.includes(road))) || (display && display.includes(streetLower));
+      const zip = (addr.postcode || '').trim();
+      const roadMatches = candidates.some(c => fuzzyRoadMatch(c, streetLower)) || (display && display.includes(streetLower));
       const areaMatches = (zip && zip === cleanPlz) || (display && (display.includes(cleanPlz) || display.includes(cityLower)));
       return roadMatches && areaMatches;
     });
@@ -347,18 +385,19 @@ export async function validateRealAddressWithOSM(street, plz, city) {
       }
     }
 
-    // Fallback search 3: Photon Komoot API (handles spelling variants like Jübeck vs Jübek)
-    const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(`${streetOnly} ${cleanPlz} ${cleanCity}`)}&limit=5`;
+    // Fallback search 3: Photon Komoot API (handles spelling variants, Plätze & small typos)
+    const photonUrl = `https://photon.komoot.io/api/?q=${encodeURIComponent(`${streetOnly} ${cleanPlz} ${cleanCity}`)}&limit=8`;
     const photonRes = await fetch(photonUrl);
     if (photonRes.ok) {
       const photonData = await photonRes.json();
       const features = photonData?.features || [];
       const photonMatch = features.some(f => {
         const p = f.properties || {};
-        const pName = normalizeStr(p.name || p.street || '');
+        const candidates = [p.name, p.street, p.locality, p.district].map(normalizeStr).filter(Boolean);
         const pZip = (p.postcode || '').trim();
-        const roadMatches = pName && (pName.includes(streetLower) || streetLower.includes(pName));
-        const zipMatches = !pZip || pZip === cleanPlz;
+        const pCity = normalizeStr(p.city || p.town || p.village || '');
+        const roadMatches = candidates.some(c => fuzzyRoadMatch(c, streetLower));
+        const zipMatches = !pZip || pZip === cleanPlz || (pCity && (pCity.includes(cityLower) || cityLower.includes(pCity)));
         return roadMatches && zipMatches;
       });
       if (photonMatch) {

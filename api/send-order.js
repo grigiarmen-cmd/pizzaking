@@ -17,25 +17,39 @@ const buildWinOrderXml = (order) => {
   let zip = '24837';
   let city = 'Schleswig';
 
-  const parts = rawAddr.split(',').map(p => p.trim());
+  const parts = rawAddr.split(',').map(p => p.trim()).filter(Boolean);
   if (parts.length >= 2) {
-    const streetPart = parts[0];
-    const cityPart = parts[1];
-
-    const streetMatch = streetPart.match(/^(.*?)\s+([0-9]+[a-zA-Z0-9\-\/]*)$/);
-    if (streetMatch) {
-      street = streetMatch[1];
-      houseNo = streetMatch[2];
+    const zipIdx = parts.findIndex(p => /\b[0-9]{5}\b/.test(p));
+    if (zipIdx >= 0) {
+      const cityMatch = parts[zipIdx].match(/\b([0-9]{5})\b\s*(.*)/);
+      if (cityMatch) {
+        zip = cityMatch[1];
+        const afterZip = cityMatch[2].trim();
+        if (afterZip) {
+          city = afterZip;
+        } else if (parts[zipIdx + 1]) {
+          city = parts[zipIdx + 1];
+        }
+      }
+      const streetCombined = parts.slice(0, zipIdx).join(' ').trim();
+      const streetMatch = streetCombined.match(/^(.*?)\s+([0-9]+[a-zA-Z0-9\-\/]*)$/);
+      if (streetMatch) {
+        street = streetMatch[1].trim();
+        houseNo = streetMatch[2].trim();
+      } else if (streetCombined) {
+        street = streetCombined;
+      }
     } else {
-      street = streetPart;
-    }
-
-    const cityMatch = cityPart.match(/([0-9]{5})\s+(.*)/);
-    if (cityMatch) {
-      zip = cityMatch[1];
-      city = cityMatch[2];
-    } else {
-      city = cityPart;
+      const streetPart = parts[0];
+      const cityPart = parts[parts.length - 1];
+      const streetMatch = streetPart.match(/^(.*?)\s+([0-9]+[a-zA-Z0-9\-\/]*)$/);
+      if (streetMatch) {
+        street = streetMatch[1].trim();
+        houseNo = streetMatch[2].trim();
+      } else {
+        street = streetPart;
+      }
+      city = cityPart || 'Schleswig';
     }
   }
 
@@ -82,13 +96,22 @@ const buildWinOrderXml = (order) => {
       subParts.push(`${String(item.note || item.comment).trim()}`);
     }
 
-    const subArticlesXml = subParts.length > 0
-      ? `\n          <SubArticleList>${subParts.map(sp => `
+    let subPriceSum = 0;
+    const parsedSubParts = subParts.map(sp => {
+      const pMatch = sp.match(/\(\+\s*([0-9]+[.,][0-9]{1,2})\s*€\)/);
+      const spPrice = pMatch ? parseFloat(pMatch[1].replace(',', '.')) : 0;
+      if (!isNaN(spPrice) && spPrice > 0) subPriceSum += spPrice;
+      return { name: sp, price: (!isNaN(spPrice) && spPrice > 0 ? spPrice : 0).toFixed(2) };
+    });
+    const baseArticlePrice = Math.max(0, Number(item.price || 0) - subPriceSum).toFixed(2);
+
+    const subArticlesXml = parsedSubParts.length > 0
+      ? `\n          <SubArticleList>${parsedSubParts.map(sp => `
             <SubArticle>
               <ArticleNo></ArticleNo>
-              <ArticleName>${escapeXml(sp)}</ArticleName>
+              <ArticleName>${escapeXml(sp.name)}</ArticleName>
               <Count>1</Count>
-              <Price>0.00</Price>
+              <Price>${sp.price}</Price>
             </SubArticle>`).join('')}
           </SubArticleList>`
       : '';
@@ -99,7 +122,7 @@ const buildWinOrderXml = (order) => {
           <ArticleName>${name}</ArticleName>
           ${articleSize ? `<ArticleSize>${articleSize}</ArticleSize>` : ''}
           <Count>${count}</Count>
-          <Price>${price}</Price>
+          <Price>${baseArticlePrice}</Price>
           <Comment>${name}</Comment>${subArticlesXml}
         </Article>`;
   }).join('');
