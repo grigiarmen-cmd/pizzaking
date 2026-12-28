@@ -379,10 +379,10 @@ const buildWinOrderXml = (order) => {
     const name = escapeXml(rawName);
     const sizeMatch = rawName.match(/\(([^)]+)\)/);
     const articleSize = sizeMatch ? escapeXml(sizeMatch[1]) : '';
-    const numMatch = rawName.match(/^0*(\d+\s*[a-zA-Z]?)\./);
+    const numMatch = rawName.match(/^0*(\d+\s*[a-zA-Z]*)\./);
     const idStr = item.id ? String(item.id) : '';
     const isNonMayo112Dip = /^112-(?!M\b)/i.test(idStr);
-    const idMatch = idStr.match(/^0*(\d+[a-zA-Z]?)/);
+    const idMatch = idStr.match(/^0*(\d+[a-zA-Z]*)/);
     const articleNo = isNonMayo112Dip ? '' : (item.articleNo || (numMatch ? numMatch[1].replace(/\s+/g, '') : (idMatch ? idMatch[1] : '')));
 
     // Extract extras / toppings / beläge into <SubArticleList> so WinOrder attaches them directly to this article

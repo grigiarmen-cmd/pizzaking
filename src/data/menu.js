@@ -2038,29 +2038,84 @@ export const menuData = [
     "category": "Eis",
     "items": [
       {
-        "id": "131A",
-        "name": "Vanilla (Häagen-Dazs / Ben & Jerry's)",
+        "id": "131bja",
+        "name": "Ben & Jerry's Brookieees & Cream (465 ml)",
         "desc": {
-          "de": "cremiges Vanilleeis (465 ml)",
-          "en": "vanilla ice cream (465 ml)",
-          "ru": "ванильное мороженое (465 мл)"
+          "de": "Vanille-Eis mit Brownie- & Cookie-Teigstückchen",
+          "en": "vanilla ice cream with brownie & cookie pieces",
+          "ru": "ванильное мороженое с кусочками брауни и печенья"
         },
         "price": "8,50 €",
-        "image": "/vanille eis.jpeg"
+        "image": "/ben and kerrys brookies and cream.jpeg"
       },
       {
-        "id": "131BA",
-        "name": "Ben & Jerry's Peanut Butter Cup (465 ml)",
+        "id": "131bjb",
+        "name": "Ben & Jerry's Chocolate Fudge Brownie (465 ml)",
         "desc": {
-          "de": "Erdnussbutter-Eis mit Erdnussbutter-Cups",
-          "en": "peanut butter ice cream",
-          "ru": "мороженое с арахисовым маслом"
+          "de": "Schokoladeneis mit saftigen Schoko-Brownie-Stückchen",
+          "en": "chocolate ice cream with brownies",
+          "ru": "шоколадное мороженое с брауни"
         },
         "price": "8,50 €",
-        "image": "/ben jerrys peanut butter.jpeg"
+        "image": "/ben and jerrys chocolare fudge.jpeg"
       },
       {
-        "id": "131BC",
+        "id": "131bjc",
+        "name": "Ben & Jerry's Churrifically Churros (465 ml)",
+        "desc": {
+          "de": "Zimt-Karamell-Eis mit Churro-Stückchen & Zimt-Swirl",
+          "en": "cinnamon caramel ice cream with churro pieces",
+          "ru": "мороженое с корицей, карамелью и чуррос"
+        },
+        "price": "8,50 €",
+        "image": "/ben and jerrys top salted caramel.jpeg"
+      },
+      {
+        "id": "131bjd",
+        "name": "Ben & Jerry's Cookie Dough (465 ml)",
+        "desc": {
+          "de": "Vanille-Eis mit Riesen-Keksteigstückchen",
+          "en": "vanilla ice cream with cookie dough",
+          "ru": "ванильное мороженое с кусочками теста"
+        },
+        "price": "8,50 €",
+        "image": "/Ben and jerrys cookie dough.jpeg"
+      },
+      {
+        "id": "131bje",
+        "name": "Ben & Jerry's Cookie Dough S'wich Up (465 ml)",
+        "desc": {
+          "de": "Vanille-Eis mit Keks-Strudeln & Cookie Dough",
+          "en": "vanilla ice cream with cookie dough & swirls",
+          "ru": "ванильное мороженое с печеньем"
+        },
+        "price": "8,50 €",
+        "image": "/ben and jerrys swich up.jpeg"
+      },
+      {
+        "id": "131bjf",
+        "name": "Ben & Jerry's Cookies on Cookie Dough (465 ml)",
+        "desc": {
+          "de": "mit extra Keksteig-Stückchen & Cookies",
+          "en": "cookies on cookie dough",
+          "ru": "печенье с тестом для печенья"
+        },
+        "price": "8,50 €",
+        "image": "/ben and jerrys cokkies on cookie dough.jpeg"
+      },
+      {
+        "id": "131bjg",
+        "name": "Ben & Jerry's Dulce De-lish (465 ml)",
+        "desc": {
+          "de": "Salted-Caramel-Eis mit Dulce-de-Leche-Swirl & Karamellstückchen",
+          "en": "salted caramel ice cream with dulce de leche",
+          "ru": "мороженое с соленой карамелью дульсе де лече"
+        },
+        "price": "8,50 €",
+        "image": "/ben and jerrys top salted caramel.jpeg"
+      },
+      {
+        "id": "131bjh",
         "name": "Ben & Jerry's Half Baked (465 ml)",
         "desc": {
           "de": "Schokoladen- & Vanille-Eis mit Cookie Dough & Brownies",
@@ -2071,30 +2126,19 @@ export const menuData = [
         "image": "/ben and jerrys half bakd.jpeg"
       },
       {
-        "id": "131BE",
-        "name": "Cookie Dough S'wich Up (465 ml)",
+        "id": "131bjj",
+        "name": "Ben & Jerry's Peanut Butter Cup (465 ml)",
         "desc": {
-          "de": "Vanille-Eis mit Keks-Strudeln & Cookie Dough",
-          "en": "vanilla ice cream with cookie dough",
-          "ru": "ванильное мороженое с печеньем"
+          "de": "Erdnussbutter-Eis mit Erdnussbutter-Cups",
+          "en": "peanut butter ice cream",
+          "ru": "мороженое с арахисовым маслом"
         },
         "price": "8,50 €",
-        "image": "/ben and jerrys swich up.jpeg"
+        "image": "/ben jerrys peanut butter.jpeg"
       },
       {
-        "id": "131C",
-        "name": "Macadamia Nut Brittle (465 ml)",
-        "desc": {
-          "de": "Cremiges Eis mit knusprigen Macadamia-Nuss-Stückchen",
-          "en": "macadamia nut ice cream",
-          "ru": "мороженое с орехом макадамия"
-        },
-        "price": "8,50 €",
-        "image": "/macadamia nut brittle.jpeg"
-      },
-      {
-        "id": "131CD",
-        "name": "Ben & Jerry's Topped Salted Caramel Brownie (465 ml)",
+        "id": "131bjk",
+        "name": "Ben & Jerry's Salted Caramel Brownie (465 ml)",
         "desc": {
           "de": "mit Salzwasser-Karamell & Brownie-Stückchen",
           "en": "salted caramel brownie ice cream",
@@ -2104,48 +2148,136 @@ export const menuData = [
         "image": "/ben and jerrys top salted caramel.jpeg"
       },
       {
-        "id": "131CF",
-        "name": "Ben & Jerry's Cookieeees & Cream (465 ml)",
+        "id": "131bjl",
+        "name": "Ben & Jerry's Strawberry Cheesecake (465 ml)",
         "desc": {
-          "de": "mit Keksstückchen & Creme",
-          "en": "cookies & cream ice cream",
-          "ru": "мороженое с печеньем и кремом"
+          "de": "Erdbeer-Cheesecake-Eis mit Erdbeeren & Keksstrudel",
+          "en": "strawberry cheesecake ice cream",
+          "ru": "клубничный чизкейк"
         },
         "price": "8,50 €",
-        "image": "/ben and kerrys brookies and cream.jpeg"
+        "image": "/vanille eis.jpeg"
       },
       {
-        "id": "131CI",
-        "name": "Ben & Jerry's Cookies on Cookie Dough (465 ml)",
+        "id": "131bjm",
+        "name": "Ben & Jerry's Strawberry Dough (465 ml)",
         "desc": {
-          "de": "mit extra Keksteig-Stückchen",
-          "en": "cookies on cookie dough",
-          "ru": "печенье в теста"
+          "de": "Erdbeer-Eis mit Keksteig-Stückchen",
+          "en": "strawberry ice cream with cookie dough",
+          "ru": "клубничное мороженое с тестом"
         },
         "price": "8,50 €",
-        "image": "/ben and jerrys cokkies on cookie dough.jpeg"
+        "image": "/vanille eis.jpeg"
       },
       {
-        "id": "131R",
-        "name": "Ben & Jerry's Cookie Dough (465 ml)",
+        "id": "131hda",
+        "name": "Häagen-Dazs Belgian Chocolate (460 ml)",
         "desc": {
-          "de": "Vanille-Eis mit Riesen-Keksteigstückchen",
-          "en": "vanilla ice cream with cookie dough",
-          "ru": "ванильное мороженое с тестовым печеньем"
+          "de": "cremiges Eis mit belgischer Schokolade",
+          "en": "belgian chocolate ice cream",
+          "ru": "бельгийский шоколад"
+        },
+        "price": "8,50 €",
+        "image": "/ben and jerrys chocolare fudge.jpeg"
+      },
+      {
+        "id": "131hdb",
+        "name": "Häagen-Dazs Blueberries & Cream (460 ml)",
+        "desc": {
+          "de": "Sahneeis mit Blaubeeren & Blaubeersauce",
+          "en": "blueberries & cream ice cream",
+          "ru": "черника со сливками"
+        },
+        "price": "8,50 €",
+        "image": "/vanille eis.jpeg"
+      },
+      {
+        "id": "131hdc",
+        "name": "Häagen-Dazs Caramel Biscuit & Cream (460 ml)",
+        "desc": {
+          "de": "Sahneeis mit Karamellsauce & knusprigen Spekulatius-Keksstückchen",
+          "en": "caramel biscuit & cream ice cream",
+          "ru": "карамельное печенье со сливками"
+        },
+        "price": "8,50 €",
+        "image": "/macadamia nut brittle.jpeg"
+      },
+      {
+        "id": "131hde",
+        "name": "Häagen-Dazs Cookie Dough Chip (460 ml)",
+        "desc": {
+          "de": "Vanille-Eis mit Keksteig & Schokostückchen",
+          "en": "cookie dough chip ice cream",
+          "ru": "мороженое с тестом и шоколадной крошкой"
         },
         "price": "8,50 €",
         "image": "/Ben and jerrys cookie dough.jpeg"
       },
       {
-        "id": "131U",
-        "name": "Ben & Jerry's Chocolate Fudge Brownie (465 ml)",
+        "id": "131hdf",
+        "name": "Häagen-Dazs Cookies & Cream (460 ml)",
         "desc": {
-          "de": "Schokoladeneis mit saftigen Schoko-Brownie-Stückchen",
-          "en": "chocolate ice cream with brownies",
-          "ru": "шоколадное мороженое с брауни"
+          "de": "Vanille-Eis mit knusprigen Schoko-Keksstückchen",
+          "en": "cookies & cream ice cream",
+          "ru": "печенье с кремом"
         },
         "price": "8,50 €",
-        "image": "/ben and jerrys chocolare fudge.jpeg"
+        "image": "/ben and kerrys brookies and cream.jpeg"
+      },
+      {
+        "id": "131hdg",
+        "name": "Häagen-Dazs Macadamia Nut Brittle (460 ml)",
+        "desc": {
+          "de": "cremiges Vanille-Eis mit karamellisierten Macadamia-Nüssen",
+          "en": "macadamia nut brittle ice cream",
+          "ru": "мороженое с орехом макадамия"
+        },
+        "price": "8,50 €",
+        "image": "/macadamia nut brittle.jpeg"
+      },
+      {
+        "id": "131hdh",
+        "name": "Häagen-Dazs Mango & Raspberry (460 ml)",
+        "desc": {
+          "de": "fruchtiges Mango-Eis mit Himbeersauce",
+          "en": "mango & raspberry ice cream",
+          "ru": "манго и малина"
+        },
+        "price": "8,50 €",
+        "image": "/vanille eis.jpeg"
+      },
+      {
+        "id": "131hdi",
+        "name": "Häagen-Dazs Salted Caramel (460 ml)",
+        "desc": {
+          "de": "Karamell-Eis mit gesalzener Karamellsauce & Krokant",
+          "en": "salted caramel ice cream",
+          "ru": "соленая карамель"
+        },
+        "price": "8,50 €",
+        "image": "/ben and jerrys top salted caramel.jpeg"
+      },
+      {
+        "id": "131hdj",
+        "name": "Häagen-Dazs Vanilla (460 ml)",
+        "desc": {
+          "de": "cremiges Bourbon-Vanilleeis",
+          "en": "vanilla ice cream",
+          "ru": "ванильное мороженое"
+        },
+        "price": "8,50 €",
+        "image": "/vanille eis.jpeg"
+      },
+      {
+        "id": "131hdk",
+        "name": "Häagen-Dazs Vanilla Caramel Brownie (460 ml)",
+        "desc": {
+          "de": "Vanille-Eis mit Karamellsauce & saftigen Brownie-Stückchen",
+          "en": "vanilla caramel brownie ice cream",
+          "ru": "ваниль, карамель и брауни"
+        },
+        "price": "8,50 €",
+        "image": "/ben and jerrys half bakd.jpeg"
       }
     ]
   },
