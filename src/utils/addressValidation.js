@@ -1,7 +1,7 @@
 import { storeData } from '../data/storeData';
 
 /**
- * Checks if a string looks like random keyboard mashing or gibberish.
+ * Checks if a string looks like obvious fake/keyboard-mashing spam, without blocking real German/international names.
  */
 export function isGibberish(text) {
   if (!text || typeof text !== 'string') return true;
@@ -9,45 +9,24 @@ export function isGibberish(text) {
   
   if (cleaned.length < 2) return true;
 
-  // 1. Common junk words
-  const junkWords = [
-    'test', 'asdf', 'qwer', 'pups', 'hausen', 'blabla', 'xxx', 'abc', '123',
-    'üplk', 'fsdaf', 'sdsf', 'lskd', 'skdl', 'jkjk', 'dfgh', 'ghjk', 'yxcv'
+  // 1. Only reject obvious exact fake words (never substring-match real names like Dentler, Holzhausen, etc.)
+  const exactFakeWords = [
+    'test', 'asdf', 'asdfg', 'asdfgh', 'qwer', 'qwert', 'qwertz', 'qwerty',
+    'blabla', 'xxx', 'xxxx', '123', '1234', '12345', 'fake', 'none', 'null'
   ];
-  if (junkWords.some(j => cleaned.includes(j))) {
+  const words = cleaned.split(/\s+/).filter(Boolean);
+  if (words.every(w => exactFakeWords.includes(w))) {
     return true;
   }
 
-  // 2. Too many consecutive consonants without a vowel (except common German clusters sch, str, pf, st, br, gr, tr, kr, fr, dr, pr)
-  // Strip common German valid consonant clusters first
-  const normalized = cleaned
-    .replace(/sch/g, 's')
-    .replace(/str/g, 's')
-    .replace(/ck/g, 'k')
-    .replace(/tz/g, 'z')
-    .replace(/pf/g, 'p')
-    .replace(/ph/g, 'f')
-    .replace(/th/g, 't')
-    .replace(/ng/g, 'g')
-    .replace(/nk/g, 'k');
-
-  // Check for 4 or more consecutive consonants
-  if (/[bcdfghjklmnpqrstvwxyz]{4,}/i.test(normalized)) {
+  // 2. Reject 4+ identical characters in a row (e.g. 'aaaa', 'xxxx')
+  if (/(.)\1{3,}/i.test(cleaned)) {
     return true;
   }
 
-  // 3. Repeating single character 3+ times (e.g., 'aaaa', 'ssss')
-  if (/(.)\1{2,}/i.test(cleaned)) {
+  // 3. Reject obvious keyboard mashing: 7+ consecutive consonants without any vowel
+  if (/[bcdfghjklmnpqrstvwxyz]{7,}/i.test(cleaned)) {
     return true;
-  }
-
-  // 4. Check vowel to consonant ratio for words > 4 chars (German words have at least 1 vowel/umlaut per 4-5 chars)
-  const words = cleaned.split(/\s+/);
-  for (const word of words) {
-    if (word.length >= 5) {
-      const vowelCount = (word.match(/[aeiouäöüy]/gi) || []).length;
-      if (vowelCount === 0) return true; // No vowels in 5+ char word -> gibberish
-    }
   }
 
   return false;
