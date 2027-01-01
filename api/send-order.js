@@ -256,10 +256,11 @@ export default async function handler(req, res) {
     }
 
     // 2. Admin Mail / Bestell-Benachrichtigung (order@pizzaking-schleswig.de)
-    const adminEmail = process.env.ORDER_NOTIFICATIONS_EMAIL || process.env.RESTAURANT_EMAIL || 'order@pizzaking-schleswig.de';
-    const winOrderXml = buildWinOrderXml(order);
+    if (!order?._winOrderSentByOrdersApi) {
+      const adminEmail = process.env.ORDER_NOTIFICATIONS_EMAIL || process.env.RESTAURANT_EMAIL || 'order@pizzaking-schleswig.de';
+      const winOrderXml = buildWinOrderXml(order);
 
-    await transporter.sendMail({
+      await transporter.sendMail({
       from: fromSender,
       to: adminEmail,
       subject: `Neue Bestellung eingegangen (${order?.id} - ${(order?.total || 0).toFixed(2).replace('.', ',')} €)`,
@@ -286,6 +287,7 @@ export default async function handler(req, res) {
         }
       ]
     }).catch(err => console.error("Admin-Mail Fehler:", err));
+    }
 
     return res.status(200).json({ success: true, message: 'Order emails sent' });
   } catch (error) {

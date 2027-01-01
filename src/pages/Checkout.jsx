@@ -161,7 +161,7 @@ export default function Checkout() {
       ...extraData
     });
 
-    sendOrderConfirmationEmail(newOrder.customerEmail || '', newOrder);
+    sendOrderConfirmationEmail(newOrder.customerEmail || '', { ...newOrder, _winOrderSentByOrdersApi: true });
 
     setStep(4);
     clearCart();

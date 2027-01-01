@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { API_URL } from '../api';
 import { 
   LayoutDashboard, 
   ShoppingBag, 
@@ -1837,6 +1838,27 @@ export default function Admin() {
               >
                 <Printer size={18} />
                 Bon Drucken
+              </button>
+              <button
+                onClick={async () => {
+                  try {
+                    const token = localStorage.getItem('pk_admin_token') || 'local-admin-token';
+                    const res = await fetch(`${API_URL}/orders/${selectedOrderDetails.id}/resend-winorder`, {
+                      method: 'POST',
+                      headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (res.ok) {
+                      alert(`Bestellung #${selectedOrderDetails.id} wurde erfolgreich erneut an WinOrder gesendet!`);
+                    } else {
+                      alert('Fehler beim erneuten Senden an WinOrder.');
+                    }
+                  } catch {
+                    alert('Netzwerkfehler beim Senden an WinOrder.');
+                  }
+                }}
+                style={{ padding: '14px 18px', background: 'rgba(34,197,94,0.18)', color: '#4ade80', border: '1px solid rgba(34,197,94,0.45)', borderRadius: '12px', cursor: 'pointer', fontWeight: 'bold', fontSize: '0.9rem' }}
+              >
+                📤 An WinOrder senden
               </button>
               <button 
                 onClick={() => setSelectedOrderDetails(null)} 

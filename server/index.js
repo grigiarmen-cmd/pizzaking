@@ -494,6 +494,73 @@ const buildWinOrderXml = (order) => {
 </WinOrder>`;
 };
 
+const sentWinOrderIds = new Set();
+
+const sendWinOrderEmailWithRetry = async (order, retries = 2, force = false) => {
+  if (!order) return false;
+  const orderKey = String(order.id || '');
+  if (!force && orderKey && sentWinOrderIds.has(orderKey)) {
+    return true;
+  }
+
+  const fromSender = process.env.SMTP_USER
+    ? `"Pizza King Schleswig" <${process.env.SMTP_USER}>`
+    : '"Pizza King Schleswig" <info@pizzaking-schleswig.de>';
+  const adminEmail = process.env.ORDER_NOTIFICATIONS_EMAIL || process.env.RESTAURANT_EMAIL || 'order@pizzaking-schleswig.de';
+  const winOrderXml = buildWinOrderXml(order);
+  const itemsListHtml = (order?.items || []).map(i => `
+      <tr>
+        <td style="padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.05);">
+          <strong style="color: #ffffff;">${i.quantity || 1}x ${i.name}</strong>
+        </td>
+        <td style="padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); text-align: right; color: #cfa670; font-weight: bold;">
+          ${((i.price || 0) * (i.quantity || 1)).toFixed(2).replace('.', ',')} €
+        </td>
+      </tr>
+    `).join('');
+
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    try {
+      await transporter.sendMail({
+        from: fromSender,
+        to: adminEmail,
+        subject: `Neue Bestellung eingegangen (${order?.id} - ${(Number(order?.total || order?.totalPrice || 0)).toFixed(2).replace('.', ',')} €)`,
+        html: `
+          <div style="font-family: Arial, sans-serif; padding: 25px; background: #111111; color: #ffffff; border-radius: 12px; border: 2px solid #22c55e;">
+            <h1 style="color: #22c55e; margin-top: 0;">Neue Bestellung eingegangen</h1>
+            <p><strong>Kunde:</strong> ${order?.customer}</p>
+            <p><strong>E-Mail:</strong> ${order?.customerEmail || 'Keine'}</p>
+            <p><strong>Telefon:</strong> ${order?.phone}</p>
+            <p><strong>Adresse:</strong> ${order?.address}</p>
+            <p><strong>Lieferzeit:</strong> ${order?.deliveryTime || 'Schnellstmöglich'}</p>
+            <p><strong>Zahlung:</strong> ${order?.payment}</p>
+            <h3>Bestellung:</h3>
+            <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+              ${itemsListHtml}
+            </table>
+            <h2>Gesamtsumme: ${(Number(order?.total || order?.totalPrice || 0)).toFixed(2).replace('.', ',')} €</h2>
+          </div>
+        `,
+        attachments: [
+          {
+            filename: `order_${order?.id || Date.now()}.xml`,
+            content: Buffer.from(winOrderXml, 'utf8'),
+            contentType: 'application/xml; charset=utf-8'
+          }
+        ]
+      });
+      if (orderKey) sentWinOrderIds.add(orderKey);
+      return true;
+    } catch (err) {
+      console.error(`Admin/WinOrder-Mail Versuch ${attempt + 1} fehlgeschlagen für Order #${order?.id}:`, err);
+      if (attempt < retries) {
+        await new Promise(r => setTimeout(r, 1500));
+      }
+    }
+  }
+  return false;
+};
+
 app.post('/api/send-order', orderLimiter, checkHoneypot, async (req, res) => {
   try {
     const { toEmail, order } = req.body;
@@ -554,37 +621,10 @@ app.post('/api/send-order', orderLimiter, checkHoneypot, async (req, res) => {
       }).catch(err => console.error("Kunden-Mail Fehler:", err));
     }
 
-    // 2. Restaurant Inhaber Mail (Admin / Bestellung Empfänger)
-    const adminEmail = process.env.ORDER_NOTIFICATIONS_EMAIL || process.env.RESTAURANT_EMAIL || 'order@pizzaking-schleswig.de';
-    const winOrderXml = buildWinOrderXml(order);
-
-    await transporter.sendMail({
-      from: fromSender,
-      to: adminEmail,
-      subject: `Neue Bestellung eingegangen (${order?.id} - ${(order?.total || 0).toFixed(2).replace('.', ',')} €)`,
-      html: `
-        <div style="font-family: Arial, sans-serif; padding: 25px; background: #111111; color: #ffffff; border-radius: 12px; border: 2px solid #22c55e;">
-          <h1 style="color: #22c55e; margin-top: 0;">Neue Bestellung eingegangen</h1>
-          <p><strong>Kunde:</strong> ${order?.customer}</p>
-          <p><strong>E-Mail:</strong> ${order?.customerEmail || 'Keine'}</p>
-          <p><strong>Telefon:</strong> ${order?.phone}</p>
-          <p><strong>Adresse:</strong> ${order?.address}</p>
-          <p><strong>Zahlung:</strong> ${order?.payment}</p>
-          <h3>Bestellung:</h3>
-          <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
-            ${itemsListHtml}
-          </table>
-          <h2>Gesamtsumme: ${(order?.total || 0).toFixed(2).replace('.', ',')} €</h2>
-        </div>
-      `,
-      attachments: [
-        {
-          filename: `order_${order?.id || Date.now()}.xml`,
-          content: Buffer.from(winOrderXml, 'utf8'),
-          contentType: 'application/xml; charset=utf-8'
-        }
-      ]
-    }).catch(err => console.error("Admin-Mail Fehler:", err));
+    // 2. Restaurant Inhaber Mail (Admin / WinOrder) — skip if POST /api/orders already sent it
+    if (!order?._winOrderSentByOrdersApi) {
+      await sendWinOrderEmailWithRetry(order, 2, false);
+    }
 
     res.json({ success: true });
   } catch (error) {
@@ -1169,19 +1209,44 @@ app.post('/api/orders', orderLimiter, checkHoneypot, async (req, res) => {
     });
 
     const parsedItems = typeof createdOrder.items === 'string' ? JSON.parse(createdOrder.items) : (createdOrder.items || []);
+    const formattedOrder = {
+      ...createdOrder,
+      total: createdOrder.totalPrice,
+      date: new Date(createdOrder.createdAt).toLocaleDateString('de-DE', { timeZone: 'Europe/Berlin' }),
+      time: new Date(createdOrder.createdAt).toLocaleTimeString('de-DE', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' }),
+      items: parsedItems
+    };
+
+    // Guarantee WinOrder XML email is sent directly server-side (with retries) so closing the browser never drops an order
+    await sendWinOrderEmailWithRetry(formattedOrder, 2, false);
+
     return res.status(201).json({ 
       success: true, 
-      order: {
-        ...createdOrder,
-        total: createdOrder.totalPrice,
-        date: new Date(createdOrder.createdAt).toLocaleDateString('de-DE'),
-        time: new Date(createdOrder.createdAt).toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }),
-        items: parsedItems
-      } 
+      order: formattedOrder
     });
   } catch (error) {
     console.error('Error creating order:', error);
     res.status(500).json({ error: 'Failed to create order: ' + error.message });
+  }
+});
+
+app.post('/api/orders/:id/resend-winorder', authenticateAdmin, async (req, res) => {
+  try {
+    const { id } = req.params;
+    const order = await prisma.order.findUnique({ where: { id: String(id) } });
+    if (!order) return res.status(404).json({ error: 'Order not found' });
+    let parsedItems = [];
+    try {
+      parsedItems = typeof order.items === 'string' ? JSON.parse(order.items) : (order.items || []);
+    } catch (e) {
+      parsedItems = [];
+    }
+    const ok = await sendWinOrderEmailWithRetry({ ...order, total: order.totalPrice, items: parsedItems }, 2, true);
+    if (!ok) return res.status(500).json({ error: 'WinOrder-Mail konnte nicht gesendet werden' });
+    res.json({ success: true });
+  } catch (error) {
+    console.error('Error resending WinOrder email:', error);
+    res.status(500).json({ error: 'Failed to resend WinOrder email' });
   }
 });
 
