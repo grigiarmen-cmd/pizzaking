@@ -387,7 +387,7 @@ const buildWinOrderXml = (order) => {
 
     // Extract extras / toppings / beläge into <SubArticleList> so WinOrder attaches them directly to this article
     const subParts = [];
-    if (/menü/i.test(rawName)) {
+    if (/menü/i.test(rawName) && /burger/i.test(rawName) && !/^158/i.test(articleNo)) {
       subParts.push('+ Menü (inkl. Pommes & Getränk)');
     }
     const plusParts = rawName.split(/\s*\+\s*/).slice(1);
